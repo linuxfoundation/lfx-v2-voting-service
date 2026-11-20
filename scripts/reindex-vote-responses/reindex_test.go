@@ -12,10 +12,15 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"os"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/linuxfoundation/lfx-v2-voting-service/internal/domain"
+	"github.com/linuxfoundation/lfx-v2-voting-service/internal/infrastructure/eventstate"
 	"github.com/nats-io/nats-server/v2/server"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
@@ -23,6 +28,19 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/vmihailenco/msgpack/v5"
 )
+
+// reindex keeps existing source/HTTP test fixtures independent of a live PG
+// instance; production reindexPostgres always opens verified Postgres state.
+func reindex(ctx context.Context, js jetstream.JetStream, opts options, logger *slog.Logger) (*result, error) {
+	if js == nil {
+		return reindexWithState(ctx, js, opts, logger, nil)
+	}
+	kv, err := js.KeyValue(ctx, "v1-mappings")
+	if err != nil {
+		return nil, err
+	}
+	return reindexWithState(ctx, js, opts, logger, kv)
+}
 
 type fixture struct {
 	conn       *nats.Conn
@@ -1025,4 +1043,80 @@ func TestReindex_VotesAPersistentReadErrorAbortsTheRun(t *testing.T) {
 			assert.Zero(t, res.Eligible)
 		})
 	}
+}
+
+// pgStateDSN returns a DSN whose search_path is a fresh schema, dropped after the test.
+func pgStateDSN(t *testing.T) string {
+	t.Helper()
+	dsn := os.Getenv("VOTING_STATE_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set VOTING_STATE_TEST_DATABASE_URL to a disposable local Postgres database")
+	}
+	ctx := context.Background()
+	admin, err := pgxpool.New(ctx, dsn)
+	require.NoError(t, err)
+	name := fmt.Sprintf("voting_reindex_test_%d", time.Now().UnixNano())
+	_, err = admin.Exec(ctx, "CREATE SCHEMA "+name)
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		_, err := admin.Exec(ctx, "DROP SCHEMA "+name+" CASCADE")
+		assert.NoError(t, err)
+		admin.Close()
+	})
+	u, err := url.Parse(dsn)
+	require.NoError(t, err)
+	q := u.Query()
+	q.Set("search_path", name)
+	u.RawQuery = q.Encode()
+	return u.String()
+}
+
+func TestReindexPostgres_RequiresVerifiedCheckpoint(t *testing.T) {
+	dsn := pgStateDSN(t)
+	t.Setenv("VOTING_STATE_DATABASE_URL", dsn)
+	ctx := context.Background()
+	f := newFixture(t)
+	want := f.seedRecords(t)
+	before := f.revision(t, want[0])
+	stub := newOpenSearchStub(t, -1, nil, indexedPages()...)
+	opts := options{OpenSearchURL: stub.URL, Apply: true, RatePerSecond: 1000}
+
+	state, err := eventstate.Open(ctx, dsn)
+	require.NoError(t, err)
+	t.Cleanup(state.Close)
+
+	t.Run("an unverified database is refused and nothing is replayed", func(t *testing.T) {
+		require.NoError(t, state.ApplySchema(ctx))
+		_, err := reindexPostgres(ctx, f.js, opts, slog.Default())
+		require.Error(t, err)
+		assert.Equal(t, before, f.revision(t, want[0]), "no record is re-put without a checkpoint")
+		assert.Empty(t, stub.searchBodies(), "the index is not even queried")
+	})
+
+	t.Run("a verified checkpoint replays from Postgres state without the legacy bucket", func(t *testing.T) {
+		// Write the state and checkpoint directly: Import takes a database-wide
+		// advisory lock, which would make this test collide with the eventstate
+		// package's import tests when packages run in parallel against one database.
+		for kind, ids := range map[domain.MappingKind][]string{
+			domain.MappingKindVote:         {"vote-1"},
+			domain.MappingKindVoteResponse: {"r1", "r2", "r4", "r6", "r7"},
+		} {
+			for _, id := range ids {
+				require.NoError(t, state.MarkSynced(ctx, kind, id))
+			}
+		}
+		require.NoError(t, state.MarkTombstoned(ctx, domain.MappingKindVote, "vote-gone"))
+		require.NoError(t, state.MarkTombstoned(ctx, domain.MappingKindVoteResponse, "r5"))
+		admin, err := pgxpool.New(ctx, dsn)
+		require.NoError(t, err)
+		t.Cleanup(admin.Close)
+		_, err = admin.Exec(ctx, "INSERT INTO voting_state_cutover(singleton,source_last_sequence) VALUES(true,1)")
+		require.NoError(t, err)
+		require.NoError(t, f.js.DeleteKeyValue(ctx, "v1-mappings"))
+
+		res, err := reindexPostgres(ctx, f.js, opts, slog.Default())
+		require.NoError(t, err)
+		assert.Equal(t, 2, res.Replayed)
+		assert.Greater(t, f.revision(t, want[0]), before)
+	})
 }

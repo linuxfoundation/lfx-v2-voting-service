@@ -804,3 +804,14 @@ func TestNATSPublisher_Close(t *testing.T) {
 
 	assert.False(t, conn.IsClosed(), "the connection is owned by the event processor, not the publisher")
 }
+
+func TestPublish_CancelledFlushIsRetryable(t *testing.T) {
+	publisher, _, _ := newRecordingPublisher(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	err := publisher.PublishVoteResultEvent(ctx, "created", &domain.PollResultData{VoteUID: "v"})
+
+	require.Error(t, err)
+	assert.Equal(t, domain.ErrorTypeUnavailable, domain.GetErrorType(err))
+}
