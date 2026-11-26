@@ -1458,7 +1458,7 @@ x-scope: manage:voting
 
 **Endpoint**: `POST /vote_responses/{vote_response_uid}/resend`
 
-**Required permission**: `owner` on `vote_response:{vote_response_uid}`
+**Required permission**: `writer` on `vote_response:{vote_response_uid}` — people who can manage the vote. The relation is inherited from `writer` on the parent vote (the same permission as bulk resend), so the voter who owns the response cannot resend it.
 
 **Headers**:
 

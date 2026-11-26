@@ -317,7 +317,7 @@ The service provides the following endpoints:
 - `POST /vote_responses` - Submit a vote response
 - `GET /vote_responses/{vote_response_uid}` - Get vote response details
 - `PUT /vote_responses/{vote_response_uid}` - Update a vote response
-- `POST /vote_responses/{vote_response_uid}/resend` - Resend vote email
+- `POST /vote_responses/{vote_response_uid}/resend` - Resend the vote email to one voter (vote managers only)
 
 #### Personalized Vote Links (no login; authorized by the link's signed token)
 

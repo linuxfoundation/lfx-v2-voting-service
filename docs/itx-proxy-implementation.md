@@ -556,7 +556,7 @@ Authorization is handled by Heimdall with OpenFGA checks:
 
 **Permission Model**:
 
-- `writer` - Can create, update, delete, extend, end, enable, and bulk-resend votes
+- `writer` - Can create, update, delete, extend, end, enable, and bulk-resend votes, and resend the vote email to one voter
 - `viewer` - Can read vote details
 - `results_viewer` - Can view aggregated vote results
 - `auditor` - Can view vote response details

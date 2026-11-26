@@ -425,11 +425,14 @@ spec:
         - contextualizer: oidc_contextualizer
         {{- end }}
         {{- if .Values.openfga.enabled }}
+        # The path id is a vote response uid, not a vote uid. vote_response#writer
+        # is inherited from the parent vote's writer, so only people who can
+        # manage the vote may resend; the voter who owns the response may not.
         - authorizer: openfga_check
           config:
             values:
               relation: writer
-              object: "vote:{{ "{{- .Request.URL.Captures.id -}}" }}"
+              object: "vote_response:{{ "{{- .Request.URL.Captures.id -}}" }}"
         {{- else }}
         {{/*
           When OpenFGA is disabled, allow all requests
