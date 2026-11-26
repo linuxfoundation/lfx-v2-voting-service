@@ -1458,7 +1458,9 @@ x-scope: manage:voting
 
 **Endpoint**: `POST /vote_responses/{vote_response_uid}/resend`
 
-**Required permission**: `writer` on `vote_response:{vote_response_uid}` — people who can manage the vote. The relation is inherited from `writer` on the parent vote (the same permission as bulk resend), so the voter who owns the response cannot resend it.
+**Required permission**: `writer` on `vote_response:{vote_response_uid}` — people who can manage the vote. The relation is inherited from `writer` on the parent vote (the same permission as bulk resend). Owning the response is not enough: a voter can resend only if they can also manage the vote.
+
+> **Deployment order:** `vote_response#writer` is defined by lfx-platform OpenFGA model 18.3.0 ([lfx-v2-helm#194](https://github.com/linuxfoundation/lfx-v2-helm/pull/194)). Release that model before deploying this service's chart. On an older model the relation does not exist, so the check fails and every single-voter resend is refused, including for vote managers.
 
 **Headers**:
 
