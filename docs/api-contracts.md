@@ -676,7 +676,7 @@ The `ETag` is the record's revision, for use with `If-Match`. It is not a valida
 
 Not covered: `PUT /vote_links/responses`, the other `/vote_links/*` token endpoints, and `enable_vote` take no `If-Match`, so they are never rejected as stale. They still advance the revision, so a client holding an older `ETag` gets a `412` on its next update.
 
-A ballot's revision changes only when its API-visible content changes. Email delivery tracking (opens, clicks, bounces) does not change it, so a voter's email activity cannot invalidate their `ETag`.
+A ballot's revision changes only when its ballot content or membership changes. Email delivery tracking (opens, clicks, bounces) does not change it, so a voter's email activity cannot invalidate their `ETag`. The `ETag` is meant for `If-Match` on updates; do not use it to cache or revalidate the GET response.
 
 ### ITX Service Errors
 
