@@ -669,7 +669,7 @@ HTTP Status Codes:
 
 - Matching revision: the update is applied.
 - Stale revision: `412 Precondition Failed` with ITX's message; fetch the resource again and retry.
-- Not a non-negative number, plain (`7`) or quoted (`"7"`) (weak `W/"7"`, signed or other values): `400`. `*` or an empty value means no precondition.
+- Not a non-negative number, plain (`7`) or quoted (`"7"`) (the wildcard `*`, weak `W/"7"`, signed or other values): `400`. An empty value means no precondition.
 - Header omitted: the update is applied without a check. `If-Match` is optional for now so existing clients keep working; it will become required once clients send it.
 
 Not covered: `PUT /vote_links/responses`, the other `/vote_links/*` token endpoints, and `enable_vote` take no `If-Match`, so they are never rejected as stale. They still advance the revision, so a client holding an older `ETag` gets a `412` on its next update.
