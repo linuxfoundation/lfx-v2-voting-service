@@ -9,11 +9,12 @@ import "errors"
 type ErrorType int
 
 const (
-	ErrorTypeValidation  ErrorType = iota // 400 Bad Request
-	ErrorTypeNotFound                     // 404 Not Found
-	ErrorTypeConflict                     // 409 Conflict
-	ErrorTypeInternal                     // 500 Internal Server Error
-	ErrorTypeUnavailable                  // 503 Service Unavailable
+	ErrorTypeValidation         ErrorType = iota // 400 Bad Request
+	ErrorTypeNotFound                            // 404 Not Found
+	ErrorTypeConflict                            // 409 Conflict
+	ErrorTypeInternal                            // 500 Internal Server Error
+	ErrorTypeUnavailable                         // 503 Service Unavailable
+	ErrorTypePreconditionFailed                  // 412 Precondition Failed
 
 	// Note: there is intentionally no ErrorTypeForbidden (403) or
 	// ErrorTypeUnauthorized (401). When the ITX proxy receives a 401 or 403
@@ -85,6 +86,16 @@ func NewConflictError(message string, err ...error) *DomainError {
 func NewInternalError(message string, err ...error) *DomainError {
 	return &DomainError{
 		Type:    ErrorTypeInternal,
+		Message: message,
+		Err:     errors.Join(err...),
+	}
+}
+
+// NewPreconditionFailedError creates an error for a stale If-Match: the resource changed since
+// the revision the caller read (412 Precondition Failed)
+func NewPreconditionFailedError(message string, err ...error) *DomainError {
+	return &DomainError{
+		Type:    ErrorTypePreconditionFailed,
 		Message: message,
 		Err:     errors.Join(err...),
 	}

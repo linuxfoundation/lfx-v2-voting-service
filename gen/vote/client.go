@@ -85,17 +85,18 @@ func (c *Client) CreateVote(ctx context.Context, p *CreateVotePayload) (res *Vot
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
-func (c *Client) GetVote(ctx context.Context, p *GetVotePayload) (res *VoteResult, err error) {
+func (c *Client) GetVote(ctx context.Context, p *GetVotePayload) (res *GetVoteResult, err error) {
 	var ires any
 	ires, err = c.GetVoteEndpoint(ctx, p)
 	if err != nil {
 		return
 	}
-	return ires.(*VoteResult), nil
+	return ires.(*GetVoteResult), nil
 }
 
 // UpdateVote calls the "update_vote" endpoint of the "vote" service.
 // UpdateVote may return the following errors:
+//   - "PreconditionFailed" (type *PreconditionFailedError): Precondition failed
 //   - "BadRequest" (type *BadRequestError): Bad request
 //   - "Unauthorized" (type *UnauthorizedError): Unauthorized
 //   - "Forbidden" (type *ForbiddenError): Forbidden
@@ -241,18 +242,19 @@ func (c *Client) CreateVoteResponse(ctx context.Context, p *CreateVoteResponsePa
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
-func (c *Client) GetVoteResponse(ctx context.Context, p *GetVoteResponsePayload) (res *VoteResponseResult, err error) {
+func (c *Client) GetVoteResponse(ctx context.Context, p *GetVoteResponsePayload) (res *GetVoteResponseResult, err error) {
 	var ires any
 	ires, err = c.GetVoteResponseEndpoint(ctx, p)
 	if err != nil {
 		return
 	}
-	return ires.(*VoteResponseResult), nil
+	return ires.(*GetVoteResponseResult), nil
 }
 
 // UpdateVoteResponse calls the "update_vote_response" endpoint of the "vote"
 // service.
 // UpdateVoteResponse may return the following errors:
+//   - "PreconditionFailed" (type *PreconditionFailedError): Precondition failed
 //   - "BadRequest" (type *BadRequestError): Bad request
 //   - "Unauthorized" (type *UnauthorizedError): Unauthorized
 //   - "Forbidden" (type *ForbiddenError): Forbidden

@@ -657,8 +657,24 @@ HTTP Status Codes:
 - `403` - Forbidden (insufficient permissions)
 - `404` - Not Found (vote does not exist)
 - `409` - Conflict (business rule violation). Ballot updates (`PUT /vote_responses/{vote_response_uid}`, `PUT /vote_links/responses`) return 409 with ITX's message `this poll does not allow changing a submitted vote` when the vote's `allow_vote_change` is `false`
+- `412` - Precondition Failed. The `If-Match` sent on an update no longer matches the vote or ballot's current revision (see Optimistic concurrency below)
 - `500` - Internal Server Error
 - `503` - Service Unavailable (ITX service down)
+
+### Optimistic concurrency (ETag / If-Match)
+
+`GET /votes/{uid}` and `GET /vote_responses/{vote_response_uid}` return an `ETag` response header naming the resource's current revision, as a bare number (for example `ETag: 7`, the same format as the project and committee services). Create and update responses return no `ETag`; fetch the resource again before the next update.
+
+`PUT /votes/{uid}` and `PUT /vote_responses/{vote_response_uid}` accept an optional `If-Match` request header carrying the `ETag` from the GET:
+
+- Matching revision: the update is applied.
+- Stale revision: `412 Precondition Failed` with ITX's message; fetch the resource again and retry.
+- Not a plain non-negative number (quoted, weak, or signed values): `400`. `*` or an empty value means no precondition.
+- Header omitted: the update is applied without a check. `If-Match` is optional for now so existing clients keep working; it will become required once clients send it.
+
+Not covered: `PUT /vote_links/responses`, the other `/vote_links/*` token endpoints, and `enable_vote` take no `If-Match`, so they are never rejected as stale. They still advance the revision, so a client holding an older `ETag` gets a `412` on its next update.
+
+A ballot's revision changes only when its API-visible content changes. Email delivery tracking (opens, clicks, bounces) does not change it, so a voter's email activity cannot invalidate their `ETag`.
 
 ### ITX Service Errors
 
