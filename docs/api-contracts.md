@@ -665,6 +665,8 @@ HTTP Status Codes:
 
 `GET /votes/{uid}` and `GET /vote_responses/{vote_response_uid}` return an `ETag` response header naming the resource's current revision, as a bare number (for example `ETag: 7`, the same format as the project and committee services). Create and update responses return no `ETag`; fetch the resource again before the next update.
 
+The `ETag` is the record's revision, for use with `If-Match`. It is not a validator for the response body: the body includes values that can change without the revision changing (for the vote, email delivery metadata and values derived from the poll; for the poll, counts). Do not use it for `If-None-Match` or caching; the service does not support conditional `GET`s.
+
 `PUT /votes/{uid}` and `PUT /vote_responses/{vote_response_uid}` accept an optional `If-Match` request header carrying the `ETag` from the GET:
 
 - Matching revision: the update is applied.
