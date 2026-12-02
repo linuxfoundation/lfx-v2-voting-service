@@ -114,6 +114,15 @@ func TestHandleError(t *testing.T) {
 				if !errors.As(got, &e) {
 					t.Errorf("want *votesvc.ServiceUnavailableError, got %T", got)
 				}
+			case *votesvc.PreconditionFailedError:
+				var e *votesvc.PreconditionFailedError
+				if !errors.As(got, &e) {
+					t.Errorf("want *votesvc.PreconditionFailedError, got %T", got)
+				} else if e.Code != "412" {
+					t.Errorf("want code 412, got %q", e.Code)
+				}
+			default:
+				t.Fatalf("unchecked wantType %T", tt.wantType)
 			}
 		})
 	}
