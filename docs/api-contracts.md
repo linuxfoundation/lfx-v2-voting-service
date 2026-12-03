@@ -57,7 +57,8 @@ This allows the LFXv2 API to maintain a consistent UUID-based schema while trans
 
 **Endpoint**: `POST /votes`
 
-**Required permission**: `writer` on `project:{project_uid}` (from request body)
+**Required permission**: `writer_guard` on `project:{project_uid}`, or `writer` on
+`committee:{committee_uid}` when `committee_uid` is supplied (IDs from the request body).
 
 **Headers**:
 
@@ -1458,7 +1459,9 @@ x-scope: manage:voting
 
 **Endpoint**: `POST /vote_responses/{vote_response_uid}/resend`
 
-**Required permission**: `owner` on `vote_response:{vote_response_uid}`
+**Required permission**: `writer` on `vote_response:{vote_response_uid}` — the voter who owns the response, or people who can manage the vote. The relation is defined as `owner or writer from vote`: the response's `owner`, plus `writer` on the parent vote (the same permission as bulk resend). Other voters in the same vote cannot resend it.
+
+> **Deployment order:** `vote_response#writer` is defined by lfx-platform OpenFGA model 18.3.0 ([lfx-v2-helm#194](https://github.com/linuxfoundation/lfx-v2-helm/pull/194)). Release that model before deploying this service's chart. On an older model the relation does not exist, so the check fails and every single-voter resend is refused, including for vote managers.
 
 **Headers**:
 

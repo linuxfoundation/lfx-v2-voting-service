@@ -425,11 +425,17 @@ spec:
         - contextualizer: oidc_contextualizer
         {{- end }}
         {{- if .Values.openfga.enabled }}
+        # The path id is a vote response uid, not a vote uid. vote_response#writer
+        # is the response's owner or the parent vote's writer, so the voter can
+        # resend their own email and people who can manage the vote can resend
+        # any voter's; other voters cannot. Requires
+        # the lfx-platform OpenFGA model that defines vote_response#writer (18.3.0,
+        # linuxfoundation/lfx-v2-helm#194); release that model first.
         - authorizer: openfga_check
           config:
             values:
               relation: writer
-              object: "vote:{{ "{{- .Request.URL.Captures.id -}}" }}"
+              object: "vote_response:{{ "{{- .Request.URL.Captures.id -}}" }}"
         {{- else }}
         {{/*
           When OpenFGA is disabled, allow all requests

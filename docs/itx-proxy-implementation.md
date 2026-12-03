@@ -546,17 +546,22 @@ Authorization is handled by Heimdall with OpenFGA checks:
       - path: /votes
   execute:
     - authenticator: oidc
-    - authorizer: openfga_check
+    - authenticator: anonymous_authenticator
+    - contextualizer: oidc_contextualizer
+    - authorizer: json_content_type
+    - authorizer: openfga_or_check
       config:
         values:
-          relation: writer
+          relation: writer_guard
           object: "project:{{- .Request.Body.project_uid -}}"
+          or_relation: "{{- if .Request.Body.committee_uid -}}writer{{- end -}}"
+          or_object: "{{- if .Request.Body.committee_uid -}}committee:{{- .Request.Body.committee_uid -}}{{- end -}}"
     - finalizer: create_jwt
 ```
 
 **Permission Model**:
 
-- `writer` - Can create, update, delete, extend, end, enable, and bulk-resend votes
+- `writer` - Can create, update, delete, extend, end, enable, and bulk-resend votes, and resend the vote email to one voter
 - `viewer` - Can read vote details
 - `results_viewer` - Can view aggregated vote results
 - `auditor` - Can view vote response details
