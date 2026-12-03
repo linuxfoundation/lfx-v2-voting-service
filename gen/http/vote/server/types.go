@@ -1805,10 +1805,10 @@ type MeekSTVRoundSummaryResponseBody struct {
 	Votes []*MeekSTVVoteCountResponseBody `form:"votes" json:"votes" xml:"votes"`
 	// Total votes in this round
 	TotalVotes int `form:"total_votes" json:"total_votes" xml:"total_votes"`
-	// Number of exhausted votes
-	ExhaustedVotes int `form:"exhausted_votes" json:"exhausted_votes" xml:"exhausted_votes"`
-	// Election threshold
-	Threshold int `form:"threshold" json:"threshold" xml:"threshold"`
+	// Exhausted ballots in this round; decimal, rounded to two places by ITX
+	ExhaustedVotes float64 `form:"exhausted_votes" json:"exhausted_votes" xml:"exhausted_votes"`
+	// Quota needed to be elected; decimal, rounded to two places by ITX
+	Threshold float64 `form:"threshold" json:"threshold" xml:"threshold"`
 	// Round message
 	Message string `form:"message" json:"message" xml:"message"`
 	// Elected choices in this round
@@ -1825,8 +1825,8 @@ type MeekSTVRoundSummaryResponseBody struct {
 type MeekSTVVoteCountResponseBody struct {
 	// Choice identifier
 	ChoiceID string `form:"choice_id" json:"choice_id" xml:"choice_id"`
-	// Number of votes
-	VoteCount int `form:"vote_count" json:"vote_count" xml:"vote_count"`
+	// Number of votes; decimal, rounded to two places by ITX
+	VoteCount float64 `form:"vote_count" json:"vote_count" xml:"vote_count"`
 }
 
 // MeekSTVElectedChoiceResponseBody is used to define fields on response body
@@ -1834,10 +1834,10 @@ type MeekSTVVoteCountResponseBody struct {
 type MeekSTVElectedChoiceResponseBody struct {
 	// Choice identifier
 	ChoiceID string `form:"choice_id" json:"choice_id" xml:"choice_id"`
-	// Number of votes
-	VoteCount int `form:"vote_count" json:"vote_count" xml:"vote_count"`
-	// Surplus votes over threshold
-	SurplusVotes int `form:"surplus_votes" json:"surplus_votes" xml:"surplus_votes"`
+	// Number of votes; decimal, rounded to two places by ITX
+	VoteCount float64 `form:"vote_count" json:"vote_count" xml:"vote_count"`
+	// Surplus votes over threshold; decimal, rounded to two places by ITX
+	SurplusVotes float64 `form:"surplus_votes" json:"surplus_votes" xml:"surplus_votes"`
 }
 
 // CommentResultItemResponseBody is used to define fields on response body

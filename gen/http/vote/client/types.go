@@ -1832,10 +1832,10 @@ type MeekSTVRoundSummaryResponseBody struct {
 	Votes []*MeekSTVVoteCountResponseBody `form:"votes,omitempty" json:"votes,omitempty" xml:"votes,omitempty"`
 	// Total votes in this round
 	TotalVotes *int `form:"total_votes,omitempty" json:"total_votes,omitempty" xml:"total_votes,omitempty"`
-	// Number of exhausted votes
-	ExhaustedVotes *int `form:"exhausted_votes,omitempty" json:"exhausted_votes,omitempty" xml:"exhausted_votes,omitempty"`
-	// Election threshold
-	Threshold *int `form:"threshold,omitempty" json:"threshold,omitempty" xml:"threshold,omitempty"`
+	// Exhausted ballots in this round; decimal, rounded to two places by ITX
+	ExhaustedVotes *float64 `form:"exhausted_votes,omitempty" json:"exhausted_votes,omitempty" xml:"exhausted_votes,omitempty"`
+	// Quota needed to be elected; decimal, rounded to two places by ITX
+	Threshold *float64 `form:"threshold,omitempty" json:"threshold,omitempty" xml:"threshold,omitempty"`
 	// Round message
 	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 	// Elected choices in this round
@@ -1852,8 +1852,8 @@ type MeekSTVRoundSummaryResponseBody struct {
 type MeekSTVVoteCountResponseBody struct {
 	// Choice identifier
 	ChoiceID *string `form:"choice_id,omitempty" json:"choice_id,omitempty" xml:"choice_id,omitempty"`
-	// Number of votes
-	VoteCount *int `form:"vote_count,omitempty" json:"vote_count,omitempty" xml:"vote_count,omitempty"`
+	// Number of votes; decimal, rounded to two places by ITX
+	VoteCount *float64 `form:"vote_count,omitempty" json:"vote_count,omitempty" xml:"vote_count,omitempty"`
 }
 
 // MeekSTVElectedChoiceResponseBody is used to define fields on response body
@@ -1861,10 +1861,10 @@ type MeekSTVVoteCountResponseBody struct {
 type MeekSTVElectedChoiceResponseBody struct {
 	// Choice identifier
 	ChoiceID *string `form:"choice_id,omitempty" json:"choice_id,omitempty" xml:"choice_id,omitempty"`
-	// Number of votes
-	VoteCount *int `form:"vote_count,omitempty" json:"vote_count,omitempty" xml:"vote_count,omitempty"`
-	// Surplus votes over threshold
-	SurplusVotes *int `form:"surplus_votes,omitempty" json:"surplus_votes,omitempty" xml:"surplus_votes,omitempty"`
+	// Number of votes; decimal, rounded to two places by ITX
+	VoteCount *float64 `form:"vote_count,omitempty" json:"vote_count,omitempty" xml:"vote_count,omitempty"`
+	// Surplus votes over threshold; decimal, rounded to two places by ITX
+	SurplusVotes *float64 `form:"surplus_votes,omitempty" json:"surplus_votes,omitempty" xml:"surplus_votes,omitempty"`
 }
 
 // CommentResultItemResponseBody is used to define fields on response body

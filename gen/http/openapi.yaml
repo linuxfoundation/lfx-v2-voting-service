@@ -1715,20 +1715,20 @@ definitions:
                 description: Choice identifier
                 example: Rerum magni est molestias.
             surplus_votes:
-                type: integer
-                description: Surplus votes over threshold
-                example: 5355282622284918449
-                format: int64
+                type: number
+                description: Surplus votes over threshold; decimal, rounded to two places by ITX
+                example: 0.5806209053355178
+                format: double
             vote_count:
-                type: integer
-                description: Number of votes
-                example: 1555256899362869114
-                format: int64
+                type: number
+                description: Number of votes; decimal, rounded to two places by ITX
+                example: 0.1686212909062292
+                format: double
         description: Elected choice in Meek STV
         example:
             choice_id: Amet quia quia voluptatibus.
-            surplus_votes: 7493599343024021472
-            vote_count: 1989987577995783971
+            surplus_votes: 0.8124576687442593
+            vote_count: 0.21575488552821961
         required:
             - choice_id
             - vote_count
@@ -1744,14 +1744,14 @@ definitions:
                 description: Elected choices in this round
                 example:
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
             eliminated_choices:
                 type: array
                 items:
@@ -1759,14 +1759,14 @@ definitions:
                 description: Eliminated choices in this round
                 example:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
             exhausted_votes:
-                type: integer
-                description: Number of exhausted votes
-                example: 8594495111475861116
-                format: int64
+                type: number
+                description: Exhausted ballots in this round; decimal, rounded to two places by ITX
+                example: 0.9318170271278177
+                format: double
             message:
                 type: string
                 description: Round message
@@ -1783,18 +1783,18 @@ definitions:
                 description: Surplus votes
                 example:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
             threshold:
-                type: integer
-                description: Election threshold
-                example: 4323463435533620938
-                format: int64
+                type: number
+                description: Quota needed to be elected; decimal, rounded to two places by ITX
+                example: 0.4687508449467194
+                format: double
             total_votes:
                 type: integer
                 description: Total votes in this round
@@ -1807,9 +1807,9 @@ definitions:
                 description: Transferred votes
                 example:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
             votes:
                 type: array
                 items:
@@ -1817,57 +1817,57 @@ definitions:
                 description: Vote counts per choice
                 example:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
         description: Meek STV round summary
         example:
             elected_choices:
                 - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                  surplus_votes: 7242882982056635045
-                  vote_count: 2122067713395765736
+                  surplus_votes: 0.7852749464204093
+                  vote_count: 0.2300750425025036
                 - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                  surplus_votes: 7242882982056635045
-                  vote_count: 2122067713395765736
+                  surplus_votes: 0.7852749464204093
+                  vote_count: 0.2300750425025036
                 - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                  surplus_votes: 7242882982056635045
-                  vote_count: 2122067713395765736
+                  surplus_votes: 0.7852749464204093
+                  vote_count: 0.2300750425025036
                 - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                  surplus_votes: 7242882982056635045
-                  vote_count: 2122067713395765736
+                  surplus_votes: 0.7852749464204093
+                  vote_count: 0.2300750425025036
             eliminated_choices:
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
-            exhausted_votes: 6303843658558577887
+                  vote_count: 0.0430162196001621
+            exhausted_votes: 0.683464098961818
             message: Officiis culpa.
             round_number: 7094442999230327967
             surplus_votes:
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
-            threshold: 7753597123389443693
+                  vote_count: 0.0430162196001621
+            threshold: 0.8406466845756193
             total_votes: 4066598875510166267
             transferred_votes:
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
             votes:
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
         required:
             - round_number
             - votes
@@ -1884,14 +1884,14 @@ definitions:
                 description: Choice identifier
                 example: Corporis vel nostrum sunt et labore.
             vote_count:
-                type: integer
-                description: Number of votes
-                example: 4853132053524693608
-                format: int64
+                type: number
+                description: Number of votes; decimal, rounded to two places by ITX
+                example: 0.5261776315790511
+                format: double
         description: Vote count for Meek STV
         example:
             choice_id: Quos debitis culpa praesentium et et molestias.
-            vote_count: 8334250689043984275
+            vote_count: 0.90360127031003
         required:
             - choice_id
             - vote_count
@@ -2220,139 +2220,139 @@ definitions:
                 example:
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
             question:
                 $ref: '#/definitions/PollQuestionDetail'
             ranked_choice_votes:
@@ -2530,94 +2530,94 @@ definitions:
             meek_stv_round_summary:
                 - elected_choices:
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                   eliminated_choices:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  exhausted_votes: 6908607458123674300
+                      vote_count: 0.0430162196001621
+                  exhausted_votes: 0.7490327214947247
                   message: Ut praesentium.
                   round_number: 7976797562178110209
                   surplus_votes:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  threshold: 1253979581780836419
+                      vote_count: 0.0430162196001621
+                  threshold: 0.1359567386819247
                   total_votes: 8733038874309402610
                   transferred_votes:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                   votes:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                 - elected_choices:
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                   eliminated_choices:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  exhausted_votes: 6908607458123674300
+                      vote_count: 0.0430162196001621
+                  exhausted_votes: 0.7490327214947247
                   message: Ut praesentium.
                   round_number: 7976797562178110209
                   surplus_votes:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  threshold: 1253979581780836419
+                      vote_count: 0.0430162196001621
+                  threshold: 0.1359567386819247
                   total_votes: 8733038874309402610
                   transferred_votes:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                   votes:
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
             question:
                 choices:
                     - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -4558,184 +4558,184 @@ definitions:
                       meek_stv_round_summary:
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                       question:
                         choices:
                             - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -4886,184 +4886,184 @@ definitions:
                       meek_stv_round_summary:
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                       question:
                         choices:
                             - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -5214,184 +5214,184 @@ definitions:
                       meek_stv_round_summary:
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 7976797562178110209
                           surplus_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                       question:
                         choices:
                             - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -5626,184 +5626,184 @@ definitions:
                   meek_stv_round_summary:
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                   question:
                     choices:
                         - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -5954,184 +5954,184 @@ definitions:
                   meek_stv_round_summary:
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 7976797562178110209
                       surplus_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                   question:
                     choices:
                         - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669

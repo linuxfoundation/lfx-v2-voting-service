@@ -367,3 +367,57 @@ func TestPollResponseUnmarshal_CreatedBy(t *testing.T) {
 		})
 	}
 }
+
+// TestMeekSTVRoundSummaryUnmarshal guards the Meek STV fields ITX sends as decimals
+// rounded to two places: they must decode exactly, whole numbers must still decode,
+// and a wrong type must stay a decode error.
+func TestMeekSTVRoundSummaryUnmarshal(t *testing.T) {
+	t.Run("decimal counts decode exactly", func(t *testing.T) {
+		body := `{"round_number":2,"total_votes":10,"threshold":3.33,"exhausted_votes":0.67,"message":"round 2",` +
+			`"votes":[{"choice_id":"a","vote_count":3.34}],` +
+			`"eliminated_choices":[{"choice_id":"c","vote_count":1.5}],` +
+			`"transferred_votes":[{"choice_id":"b","vote_count":0.33}],` +
+			`"surplus_votes":[{"choice_id":"b","vote_count":0.01}],` +
+			`"elected_choices":[{"choice_id":"a","vote_count":3.33,"surplus_votes":0.12}]}`
+		var r MeekSTVRoundSummary
+		if err := json.Unmarshal([]byte(body), &r); err != nil {
+			t.Fatalf("unmarshal: %v", err)
+		}
+		if r.RoundNumber != 2 || r.TotalVotes != 10 || r.Threshold != 3.33 || r.ExhaustedVotes != 0.67 {
+			t.Errorf("round fields = %+v", r)
+		}
+		if len(r.Votes) != 1 || r.Votes[0].VoteCount != 3.34 {
+			t.Errorf("votes = %+v", r.Votes)
+		}
+		if len(r.EliminatedChoices) != 1 || r.EliminatedChoices[0].VoteCount != 1.5 {
+			t.Errorf("eliminated_choices = %+v", r.EliminatedChoices)
+		}
+		if len(r.TransferredVotes) != 1 || r.TransferredVotes[0].VoteCount != 0.33 {
+			t.Errorf("transferred_votes = %+v", r.TransferredVotes)
+		}
+		if len(r.SurplusVotes) != 1 || r.SurplusVotes[0].VoteCount != 0.01 {
+			t.Errorf("surplus_votes = %+v", r.SurplusVotes)
+		}
+		if len(r.ElectedChoices) != 1 || r.ElectedChoices[0].VoteCount != 3.33 || r.ElectedChoices[0].SurplusVotes != 0.12 {
+			t.Errorf("elected_choices = %+v", r.ElectedChoices)
+		}
+	})
+
+	t.Run("whole numbers still decode", func(t *testing.T) {
+		var r MeekSTVRoundSummary
+		body := `{"round_number":1,"total_votes":30,"threshold":11,"exhausted_votes":3,"votes":[{"choice_id":"a","vote_count":12}],"elected_choices":[{"choice_id":"a","vote_count":12,"surplus_votes":1}]}`
+		if err := json.Unmarshal([]byte(body), &r); err != nil {
+			t.Fatalf("unmarshal: %v", err)
+		}
+		if r.Threshold != 11 || r.ExhaustedVotes != 3 || r.Votes[0].VoteCount != 12 || r.ElectedChoices[0].VoteCount != 12 || r.ElectedChoices[0].SurplusVotes != 1 {
+			t.Errorf("whole-number round = %+v", r)
+		}
+	})
+
+	t.Run("string threshold is a decode error", func(t *testing.T) {
+		var r MeekSTVRoundSummary
+		if err := json.Unmarshal([]byte(`{"threshold":"3.33"}`), &r); err == nil {
+			t.Error("expected a decode error")
+		}
+	})
+}
