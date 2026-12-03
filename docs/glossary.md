@@ -33,7 +33,7 @@ Terms specific to the LFX Voting Service. For general platform terms (Goa, NATS,
 
 | Term | What It Is |
 |------|-----------|
-| **writer** | OpenFGA relation that grants full management access to a vote — create, update, delete, extend, enable, bulk-resend, and resend one voter's email. Checked against `project:{uid}` on create; against `vote:{uid}` on all subsequent mutations; against `vote_response:{uid}` for resending one voter's email, where it is granted to the response's owner and inherited from the vote. |
+| **writer** | OpenFGA relation that grants management access to a vote — update, delete, extend, end, enable, and bulk-resend — checked against `vote:{uid}`. Creating a vote requires `writer_guard` on `project:{uid}` or `writer` on `committee:{uid}` when a committee is supplied. Resending one voter's email checks `writer` on `vote_response:{uid}`, where it is granted to the response's owner and inherited from the vote. |
 | **viewer** | OpenFGA relation that grants read access to vote details (`GET /votes/{id}`). |
 | **results_viewer** | OpenFGA relation that grants access to aggregated vote results (`GET /votes/{id}/results`). Separate from `viewer` so results can be restricted independently. |
 | **auditor** | OpenFGA relation that grants access to individual vote response details (`GET /vote_responses/{id}`), including SES delivery tracking. |

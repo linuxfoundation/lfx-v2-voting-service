@@ -57,7 +57,8 @@ This allows the LFXv2 API to maintain a consistent UUID-based schema while trans
 
 **Endpoint**: `POST /votes`
 
-**Required permission**: `writer` on `project:{project_uid}` (from request body)
+**Required permission**: `writer_guard` on `project:{project_uid}`, or `writer` on
+`committee:{committee_uid}` when `committee_uid` is supplied (IDs from the request body).
 
 **Headers**:
 
