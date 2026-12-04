@@ -137,8 +137,8 @@ func (s *VoteService) CreateVote(ctx context.Context, req *CreateVoteRequest) (*
 	// username/email, so the principal must be sent as the username, not a bare ID.
 	proxyReq.CreatedBy = creatorFromPrincipal(principal)
 
-	// Mark the origin so ITX links the creator's poll-ended results to Self Serve
-	// and voter invitation, extension, resend, and reminder emails to /votes/{poll_id}.
+	// Mark the origin so ITX links the creator's poll-ended results to Self Serve.
+	// Voter emails open /votes/{poll_id} for every origin, so this does not change them.
 	// The proxy is the sole self-serve entry point, so every poll it creates is self-serve.
 	proxyReq.Source = itx.PollSourceSelfServe
 

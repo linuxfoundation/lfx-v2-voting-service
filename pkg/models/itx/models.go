@@ -9,10 +9,10 @@ import (
 )
 
 // PollSource marks the poll's origin so ITX routes the creator's poll-ended results
-// link back to the creating surface and selects the destination for voter emails.
-// For self_serve, invitation, extension, resend, and reminder emails open the
-// Self Serve vote page at /votes/{poll_id}. Other stored origins, including pcc,
-// unknown, and empty legacy values, retain the configured MyProfile/OpenProfile link.
+// link back to the creating surface: self_serve opens Self Serve, and other stored
+// origins, including pcc, unknown, and empty legacy values, open PCC. It does not
+// affect voter emails: invitation, extension, resend, and reminder emails open the
+// Self Serve vote page at /votes/{poll_id} for every origin.
 type PollSource string
 
 // PollSourceSelfServe is the source value for polls created via the self-serve proxy.
