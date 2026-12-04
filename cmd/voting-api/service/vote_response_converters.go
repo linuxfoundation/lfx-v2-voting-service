@@ -44,6 +44,7 @@ func ConvertCreateVoteResponsePayloadToDomain(payload *votesvc.CreateVoteRespons
 // before they can cause a nil dereference.
 func ConvertUpdateVoteResponsePayloadToDomain(payload *votesvc.UpdateVoteResponsePayload) (*service.UpdateVoteResponseRequest, error) {
 	req := &service.UpdateVoteResponseRequest{
+		IfMatch: ifMatchValue(payload.IfMatch),
 		Abstain: payload.Abstain,
 	}
 

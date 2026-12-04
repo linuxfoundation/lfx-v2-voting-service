@@ -287,69 +287,7 @@ type CreateVoteResponseBody struct {
 
 // GetVoteResponseBody is the type of the "vote" service "get_vote" endpoint
 // HTTP response body.
-type GetVoteResponseBody struct {
-	// Vote identifier
-	UID string `form:"uid" json:"uid" xml:"uid"`
-	// Vote name
-	Name string `form:"name" json:"name" xml:"name"`
-	// Vote description
-	Description string `form:"description" json:"description" xml:"description"`
-	// Creation time
-	CreationTime *string `form:"creation_time,omitempty" json:"creation_time,omitempty" xml:"creation_time,omitempty"`
-	// Last modified time
-	LastModifiedTime *string `form:"last_modified_time,omitempty" json:"last_modified_time,omitempty" xml:"last_modified_time,omitempty"`
-	// End time
-	EndTime *string `form:"end_time,omitempty" json:"end_time,omitempty" xml:"end_time,omitempty"`
-	// IANA timezone name used to interpret end_time (e.g. "America/New_York").
-	// Absent when no timezone is stored.
-	EndTimeTimezone *string `form:"end_time_timezone,omitempty" json:"end_time_timezone,omitempty" xml:"end_time_timezone,omitempty"`
-	// Actual close time when the poll ended before end_time, either manually or
-	// automatically after all voters responded. Absent when the poll closed on
-	// schedule or is still active. RFC3339.
-	EarlyEndTime *string `form:"early_end_time,omitempty" json:"early_end_time,omitempty" xml:"early_end_time,omitempty"`
-	// Vote status
-	Status string `form:"status" json:"status" xml:"status"`
-	// Project UID
-	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
-	// Project name
-	ProjectName *string `form:"project_name,omitempty" json:"project_name,omitempty" xml:"project_name,omitempty"`
-	// Committee UID
-	CommitteeUID string `form:"committee_uid" json:"committee_uid" xml:"committee_uid"`
-	// Committee name
-	CommitteeName *string `form:"committee_name,omitempty" json:"committee_name,omitempty" xml:"committee_name,omitempty"`
-	// Committee voting status filters
-	CommitteeFilters []string `form:"committee_filters,omitempty" json:"committee_filters,omitempty" xml:"committee_filters,omitempty"`
-	// Committee type
-	CommitteeType *string `form:"committee_type,omitempty" json:"committee_type,omitempty" xml:"committee_type,omitempty"`
-	// Committee voting status
-	CommitteeVotingStatus *bool `form:"committee_voting_status,omitempty" json:"committee_voting_status,omitempty" xml:"committee_voting_status,omitempty"`
-	// Pseudo-anonymity enabled
-	PseudoAnonymity *bool `form:"pseudo_anonymity,omitempty" json:"pseudo_anonymity,omitempty" xml:"pseudo_anonymity,omitempty"`
-	// Total invitations sent
-	TotalVotingRequestInvitations *int `form:"total_voting_request_invitations,omitempty" json:"total_voting_request_invitations,omitempty" xml:"total_voting_request_invitations,omitempty"`
-	// Responses received
-	NumResponseReceived *int `form:"num_response_received,omitempty" json:"num_response_received,omitempty" xml:"num_response_received,omitempty"`
-	// Vote questions
-	PollQuestions []*PollQuestionResponseBody `form:"poll_questions,omitempty" json:"poll_questions,omitempty" xml:"poll_questions,omitempty"`
-	// Comment prompts for the vote
-	PollCommentPrompts []*PollCommentPromptResponseBody `form:"poll_comment_prompts,omitempty" json:"poll_comment_prompts,omitempty" xml:"poll_comment_prompts,omitempty"`
-	// Poll type
-	PollType string `form:"poll_type" json:"poll_type" xml:"poll_type"`
-	// Number of winners. Absent when no winner count is stored upstream.
-	NumWinners *int `form:"num_winners,omitempty" json:"num_winners,omitempty" xml:"num_winners,omitempty"`
-	// Allow abstain
-	AllowAbstain *bool `form:"allow_abstain,omitempty" json:"allow_abstain,omitempty" xml:"allow_abstain,omitempty"`
-	// Whether voters may change a submitted ballot until the vote ends. Votes
-	// created before this setting existed report true.
-	AllowVoteChange bool `form:"allow_vote_change" json:"allow_vote_change" xml:"allow_vote_change"`
-	// Quorum percentage set for a majority vote. Absent when none is stored.
-	QuorumPercentage *int `form:"quorum_percentage,omitempty" json:"quorum_percentage,omitempty" xml:"quorum_percentage,omitempty"`
-	// Winning threshold percentage set for a majority vote. Absent when none is
-	// stored.
-	WinningThresholdPercentage *int `form:"winning_threshold_percentage,omitempty" json:"winning_threshold_percentage,omitempty" xml:"winning_threshold_percentage,omitempty"`
-	// Who created the vote. Absent when no creator is recorded.
-	CreatedBy *VoteCreatorResponseBody `form:"created_by,omitempty" json:"created_by,omitempty" xml:"created_by,omitempty"`
-}
+type GetVoteResponseBody VoteResultResponseBody
 
 // UpdateVoteResponseBody is the type of the "vote" service "update_vote"
 // endpoint HTTP response body.
@@ -576,78 +514,7 @@ type GetVoteResultsResponseBody struct {
 
 // GetVoteResponseResponseBody is the type of the "vote" service
 // "get_vote_response" endpoint HTTP response body.
-type GetVoteResponseResponseBody struct {
-	// Vote response identifier
-	VoteResponseUID string `form:"vote_response_uid" json:"vote_response_uid" xml:"vote_response_uid"`
-	// Vote/poll identifier
-	VoteUID string `form:"vote_uid" json:"vote_uid" xml:"vote_uid"`
-	// Project identifier
-	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
-	// Vote status
-	VoteStatus string `form:"vote_status" json:"vote_status" xml:"vote_status"`
-	// Whether the voter abstained
-	Abstained *bool `form:"abstained,omitempty" json:"abstained,omitempty" xml:"abstained,omitempty"`
-	// Whether abstention is allowed
-	AllowAbstain *bool `form:"allow_abstain,omitempty" json:"allow_abstain,omitempty" xml:"allow_abstain,omitempty"`
-	// Whether the vote lets voters change a submitted ballot until it ends. Votes
-	// created before this setting existed report true.
-	AllowVoteChange bool `form:"allow_vote_change" json:"allow_vote_change" xml:"allow_vote_change"`
-	// Whether this submitted ballot can still be changed with PUT
-	// /vote_responses/{vote_response_uid}. Omitted when ITX does not report it.
-	CanChangeVote *bool `form:"can_change_vote,omitempty" json:"can_change_vote,omitempty" xml:"can_change_vote,omitempty"`
-	// Whether submitting this pending ballot now would be the final response that
-	// ends the vote. False once a ballot is submitted, for removed voters, and
-	// when the vote is not active. Also false when the vote's response counts
-	// cannot be read; the ballot is still returned.
-	WouldEndVote bool `form:"would_end_vote" json:"would_end_vote" xml:"would_end_vote"`
-	// Vote creation time
-	VoteCreationTime *string `form:"vote_creation_time,omitempty" json:"vote_creation_time,omitempty" xml:"vote_creation_time,omitempty"`
-	// Voter name
-	UserName *string `form:"user_name,omitempty" json:"user_name,omitempty" xml:"user_name,omitempty"`
-	// Voter profile picture URL
-	ProfilePicture *string `form:"profile_picture,omitempty" json:"profile_picture,omitempty" xml:"profile_picture,omitempty"`
-	// User identifier
-	UserID *string `form:"user_id,omitempty" json:"user_id,omitempty" xml:"user_id,omitempty"`
-	// User email
-	UserEmail *string `form:"user_email,omitempty" json:"user_email,omitempty" xml:"user_email,omitempty"`
-	// User role
-	UserRole *string `form:"user_role,omitempty" json:"user_role,omitempty" xml:"user_role,omitempty"`
-	// User voting status
-	UserVotingStatus *string `form:"user_voting_status,omitempty" json:"user_voting_status,omitempty" xml:"user_voting_status,omitempty"`
-	// User organization name
-	UserOrgName *string `form:"user_org_name,omitempty" json:"user_org_name,omitempty" xml:"user_org_name,omitempty"`
-	// User organization ID
-	UserOrgID *string `form:"user_org_id,omitempty" json:"user_org_id,omitempty" xml:"user_org_id,omitempty"`
-	// SES message ID
-	SesMessageID *string `form:"ses_message_id,omitempty" json:"ses_message_id,omitempty" xml:"ses_message_id,omitempty"`
-	// SES message last sent time
-	SesMessageLastSentTime *string `form:"ses_message_last_sent_time,omitempty" json:"ses_message_last_sent_time,omitempty" xml:"ses_message_last_sent_time,omitempty"`
-	// SES bounce type
-	SesBounceType *string `form:"ses_bounce_type,omitempty" json:"ses_bounce_type,omitempty" xml:"ses_bounce_type,omitempty"`
-	// SES bounce subtype
-	SesBounceSubtype *string `form:"ses_bounce_subtype,omitempty" json:"ses_bounce_subtype,omitempty" xml:"ses_bounce_subtype,omitempty"`
-	// SES complaint exists
-	SesComplaintExists *bool `form:"ses_complaint_exists,omitempty" json:"ses_complaint_exists,omitempty" xml:"ses_complaint_exists,omitempty"`
-	// SES complaint type
-	SesComplaintType *string `form:"ses_complaint_type,omitempty" json:"ses_complaint_type,omitempty" xml:"ses_complaint_type,omitempty"`
-	// SES complaint date
-	SesComplaintDate *string `form:"ses_complaint_date,omitempty" json:"ses_complaint_date,omitempty" xml:"ses_complaint_date,omitempty"`
-	// SES delivery successful
-	SesDeliverySuccessful *bool `form:"ses_delivery_successful,omitempty" json:"ses_delivery_successful,omitempty" xml:"ses_delivery_successful,omitempty"`
-	// SES email opened
-	SesEmailOpened *bool `form:"ses_email_opened,omitempty" json:"ses_email_opened,omitempty" xml:"ses_email_opened,omitempty"`
-	// SES email opened last time
-	SesEmailOpenedLastTime *string `form:"ses_email_opened_last_time,omitempty" json:"ses_email_opened_last_time,omitempty" xml:"ses_email_opened_last_time,omitempty"`
-	// SES link clicked
-	SesLinkClicked *bool `form:"ses_link_clicked,omitempty" json:"ses_link_clicked,omitempty" xml:"ses_link_clicked,omitempty"`
-	// SES link clicked last time
-	SesLinkClickedLastTime *string `form:"ses_link_clicked_last_time,omitempty" json:"ses_link_clicked_last_time,omitempty" xml:"ses_link_clicked_last_time,omitempty"`
-	// Vote answers
-	PollAnswers []*VoteAnswerResponseBody `form:"poll_answers,omitempty" json:"poll_answers,omitempty" xml:"poll_answers,omitempty"`
-	// The voter's free-text responses to the poll's comment prompts. Always an
-	// array (empty if the poll has no comment prompts or the voter left none).
-	CommentResponses []*CommentResponseResponseBody `form:"comment_responses" json:"comment_responses" xml:"comment_responses"`
-}
+type GetVoteResponseResponseBody VoteResponseResultResponseBody
 
 // GetVoteBallotByLinkResponseBody is the type of the "vote" service
 // "get_vote_ballot_by_link" endpoint HTTP response body.
@@ -842,6 +709,15 @@ type UpdateVoteInternalServerErrorResponseBody struct {
 // UpdateVoteNotFoundResponseBody is the type of the "vote" service
 // "update_vote" endpoint HTTP response body for the "NotFound" error.
 type UpdateVoteNotFoundResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// UpdateVotePreconditionFailedResponseBody is the type of the "vote" service
+// "update_vote" endpoint HTTP response body for the "PreconditionFailed" error.
+type UpdateVotePreconditionFailedResponseBody struct {
 	// HTTP status code
 	Code string `form:"code" json:"code" xml:"code"`
 	// Error message
@@ -1367,6 +1243,16 @@ type UpdateVoteResponseNotFoundResponseBody struct {
 	Message string `form:"message" json:"message" xml:"message"`
 }
 
+// UpdateVoteResponsePreconditionFailedResponseBody is the type of the "vote"
+// service "update_vote_response" endpoint HTTP response body for the
+// "PreconditionFailed" error.
+type UpdateVoteResponsePreconditionFailedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
 // UpdateVoteResponseServiceUnavailableResponseBody is the type of the "vote"
 // service "update_vote_response" endpoint HTTP response body for the
 // "ServiceUnavailable" error.
@@ -1682,6 +1568,71 @@ type VoteCreatorResponseBody struct {
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 }
 
+// VoteResultResponseBody is used to define fields on response body types.
+type VoteResultResponseBody struct {
+	// Vote identifier
+	UID string `form:"uid" json:"uid" xml:"uid"`
+	// Vote name
+	Name string `form:"name" json:"name" xml:"name"`
+	// Vote description
+	Description string `form:"description" json:"description" xml:"description"`
+	// Creation time
+	CreationTime *string `form:"creation_time,omitempty" json:"creation_time,omitempty" xml:"creation_time,omitempty"`
+	// Last modified time
+	LastModifiedTime *string `form:"last_modified_time,omitempty" json:"last_modified_time,omitempty" xml:"last_modified_time,omitempty"`
+	// End time
+	EndTime *string `form:"end_time,omitempty" json:"end_time,omitempty" xml:"end_time,omitempty"`
+	// IANA timezone name used to interpret end_time (e.g. "America/New_York").
+	// Absent when no timezone is stored.
+	EndTimeTimezone *string `form:"end_time_timezone,omitempty" json:"end_time_timezone,omitempty" xml:"end_time_timezone,omitempty"`
+	// Actual close time when the poll ended before end_time, either manually or
+	// automatically after all voters responded. Absent when the poll closed on
+	// schedule or is still active. RFC3339.
+	EarlyEndTime *string `form:"early_end_time,omitempty" json:"early_end_time,omitempty" xml:"early_end_time,omitempty"`
+	// Vote status
+	Status string `form:"status" json:"status" xml:"status"`
+	// Project UID
+	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
+	// Project name
+	ProjectName *string `form:"project_name,omitempty" json:"project_name,omitempty" xml:"project_name,omitempty"`
+	// Committee UID
+	CommitteeUID string `form:"committee_uid" json:"committee_uid" xml:"committee_uid"`
+	// Committee name
+	CommitteeName *string `form:"committee_name,omitempty" json:"committee_name,omitempty" xml:"committee_name,omitempty"`
+	// Committee voting status filters
+	CommitteeFilters []string `form:"committee_filters,omitempty" json:"committee_filters,omitempty" xml:"committee_filters,omitempty"`
+	// Committee type
+	CommitteeType *string `form:"committee_type,omitempty" json:"committee_type,omitempty" xml:"committee_type,omitempty"`
+	// Committee voting status
+	CommitteeVotingStatus *bool `form:"committee_voting_status,omitempty" json:"committee_voting_status,omitempty" xml:"committee_voting_status,omitempty"`
+	// Pseudo-anonymity enabled
+	PseudoAnonymity *bool `form:"pseudo_anonymity,omitempty" json:"pseudo_anonymity,omitempty" xml:"pseudo_anonymity,omitempty"`
+	// Total invitations sent
+	TotalVotingRequestInvitations *int `form:"total_voting_request_invitations,omitempty" json:"total_voting_request_invitations,omitempty" xml:"total_voting_request_invitations,omitempty"`
+	// Responses received
+	NumResponseReceived *int `form:"num_response_received,omitempty" json:"num_response_received,omitempty" xml:"num_response_received,omitempty"`
+	// Vote questions
+	PollQuestions []*PollQuestionResponseBody `form:"poll_questions,omitempty" json:"poll_questions,omitempty" xml:"poll_questions,omitempty"`
+	// Comment prompts for the vote
+	PollCommentPrompts []*PollCommentPromptResponseBody `form:"poll_comment_prompts,omitempty" json:"poll_comment_prompts,omitempty" xml:"poll_comment_prompts,omitempty"`
+	// Poll type
+	PollType string `form:"poll_type" json:"poll_type" xml:"poll_type"`
+	// Number of winners. Absent when no winner count is stored upstream.
+	NumWinners *int `form:"num_winners,omitempty" json:"num_winners,omitempty" xml:"num_winners,omitempty"`
+	// Allow abstain
+	AllowAbstain *bool `form:"allow_abstain,omitempty" json:"allow_abstain,omitempty" xml:"allow_abstain,omitempty"`
+	// Whether voters may change a submitted ballot until the vote ends. Votes
+	// created before this setting existed report true.
+	AllowVoteChange bool `form:"allow_vote_change" json:"allow_vote_change" xml:"allow_vote_change"`
+	// Quorum percentage set for a majority vote. Absent when none is stored.
+	QuorumPercentage *int `form:"quorum_percentage,omitempty" json:"quorum_percentage,omitempty" xml:"quorum_percentage,omitempty"`
+	// Winning threshold percentage set for a majority vote. Absent when none is
+	// stored.
+	WinningThresholdPercentage *int `form:"winning_threshold_percentage,omitempty" json:"winning_threshold_percentage,omitempty" xml:"winning_threshold_percentage,omitempty"`
+	// Who created the vote. Absent when no creator is recorded.
+	CreatedBy *VoteCreatorResponseBody `form:"created_by,omitempty" json:"created_by,omitempty" xml:"created_by,omitempty"`
+}
+
 // PollResultItemResponseBody is used to define fields on response body types.
 type PollResultItemResponseBody struct {
 	// Question details
@@ -1874,6 +1825,81 @@ type CommentResponseWithUserResponseBody struct {
 	Abstained *bool `form:"abstained,omitempty" json:"abstained,omitempty" xml:"abstained,omitempty"`
 }
 
+// VoteResponseResultResponseBody is used to define fields on response body
+// types.
+type VoteResponseResultResponseBody struct {
+	// Vote response identifier
+	VoteResponseUID string `form:"vote_response_uid" json:"vote_response_uid" xml:"vote_response_uid"`
+	// Vote/poll identifier
+	VoteUID string `form:"vote_uid" json:"vote_uid" xml:"vote_uid"`
+	// Project identifier
+	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
+	// Vote status
+	VoteStatus string `form:"vote_status" json:"vote_status" xml:"vote_status"`
+	// Whether the voter abstained
+	Abstained *bool `form:"abstained,omitempty" json:"abstained,omitempty" xml:"abstained,omitempty"`
+	// Whether abstention is allowed
+	AllowAbstain *bool `form:"allow_abstain,omitempty" json:"allow_abstain,omitempty" xml:"allow_abstain,omitempty"`
+	// Whether the vote lets voters change a submitted ballot until it ends. Votes
+	// created before this setting existed report true.
+	AllowVoteChange bool `form:"allow_vote_change" json:"allow_vote_change" xml:"allow_vote_change"`
+	// Whether this submitted ballot can still be changed with PUT
+	// /vote_responses/{vote_response_uid}. Omitted when ITX does not report it.
+	CanChangeVote *bool `form:"can_change_vote,omitempty" json:"can_change_vote,omitempty" xml:"can_change_vote,omitempty"`
+	// Whether submitting this pending ballot now would be the final response that
+	// ends the vote. False once a ballot is submitted, for removed voters, and
+	// when the vote is not active. Also false when the vote's response counts
+	// cannot be read; the ballot is still returned.
+	WouldEndVote bool `form:"would_end_vote" json:"would_end_vote" xml:"would_end_vote"`
+	// Vote creation time
+	VoteCreationTime *string `form:"vote_creation_time,omitempty" json:"vote_creation_time,omitempty" xml:"vote_creation_time,omitempty"`
+	// Voter name
+	UserName *string `form:"user_name,omitempty" json:"user_name,omitempty" xml:"user_name,omitempty"`
+	// Voter profile picture URL
+	ProfilePicture *string `form:"profile_picture,omitempty" json:"profile_picture,omitempty" xml:"profile_picture,omitempty"`
+	// User identifier
+	UserID *string `form:"user_id,omitempty" json:"user_id,omitempty" xml:"user_id,omitempty"`
+	// User email
+	UserEmail *string `form:"user_email,omitempty" json:"user_email,omitempty" xml:"user_email,omitempty"`
+	// User role
+	UserRole *string `form:"user_role,omitempty" json:"user_role,omitempty" xml:"user_role,omitempty"`
+	// User voting status
+	UserVotingStatus *string `form:"user_voting_status,omitempty" json:"user_voting_status,omitempty" xml:"user_voting_status,omitempty"`
+	// User organization name
+	UserOrgName *string `form:"user_org_name,omitempty" json:"user_org_name,omitempty" xml:"user_org_name,omitempty"`
+	// User organization ID
+	UserOrgID *string `form:"user_org_id,omitempty" json:"user_org_id,omitempty" xml:"user_org_id,omitempty"`
+	// SES message ID
+	SesMessageID *string `form:"ses_message_id,omitempty" json:"ses_message_id,omitempty" xml:"ses_message_id,omitempty"`
+	// SES message last sent time
+	SesMessageLastSentTime *string `form:"ses_message_last_sent_time,omitempty" json:"ses_message_last_sent_time,omitempty" xml:"ses_message_last_sent_time,omitempty"`
+	// SES bounce type
+	SesBounceType *string `form:"ses_bounce_type,omitempty" json:"ses_bounce_type,omitempty" xml:"ses_bounce_type,omitempty"`
+	// SES bounce subtype
+	SesBounceSubtype *string `form:"ses_bounce_subtype,omitempty" json:"ses_bounce_subtype,omitempty" xml:"ses_bounce_subtype,omitempty"`
+	// SES complaint exists
+	SesComplaintExists *bool `form:"ses_complaint_exists,omitempty" json:"ses_complaint_exists,omitempty" xml:"ses_complaint_exists,omitempty"`
+	// SES complaint type
+	SesComplaintType *string `form:"ses_complaint_type,omitempty" json:"ses_complaint_type,omitempty" xml:"ses_complaint_type,omitempty"`
+	// SES complaint date
+	SesComplaintDate *string `form:"ses_complaint_date,omitempty" json:"ses_complaint_date,omitempty" xml:"ses_complaint_date,omitempty"`
+	// SES delivery successful
+	SesDeliverySuccessful *bool `form:"ses_delivery_successful,omitempty" json:"ses_delivery_successful,omitempty" xml:"ses_delivery_successful,omitempty"`
+	// SES email opened
+	SesEmailOpened *bool `form:"ses_email_opened,omitempty" json:"ses_email_opened,omitempty" xml:"ses_email_opened,omitempty"`
+	// SES email opened last time
+	SesEmailOpenedLastTime *string `form:"ses_email_opened_last_time,omitempty" json:"ses_email_opened_last_time,omitempty" xml:"ses_email_opened_last_time,omitempty"`
+	// SES link clicked
+	SesLinkClicked *bool `form:"ses_link_clicked,omitempty" json:"ses_link_clicked,omitempty" xml:"ses_link_clicked,omitempty"`
+	// SES link clicked last time
+	SesLinkClickedLastTime *string `form:"ses_link_clicked_last_time,omitempty" json:"ses_link_clicked_last_time,omitempty" xml:"ses_link_clicked_last_time,omitempty"`
+	// Vote answers
+	PollAnswers []*VoteAnswerResponseBody `form:"poll_answers,omitempty" json:"poll_answers,omitempty" xml:"poll_answers,omitempty"`
+	// The voter's free-text responses to the poll's comment prompts. Always an
+	// array (empty if the poll has no comment prompts or the voter left none).
+	CommentResponses []*CommentResponseResponseBody `form:"comment_responses" json:"comment_responses" xml:"comment_responses"`
+}
+
 // VoteAnswerResponseBody is used to define fields on response body types.
 type VoteAnswerResponseBody struct {
 	// Question identifier
@@ -2063,42 +2089,42 @@ func NewCreateVoteResponseBody(res *vote.VoteResult) *CreateVoteResponseBody {
 
 // NewGetVoteResponseBody builds the HTTP response body from the result of the
 // "get_vote" endpoint of the "vote" service.
-func NewGetVoteResponseBody(res *vote.VoteResult) *GetVoteResponseBody {
+func NewGetVoteResponseBody(res *vote.GetVoteResult) *GetVoteResponseBody {
 	body := &GetVoteResponseBody{
-		UID:                           res.UID,
-		Name:                          res.Name,
-		Description:                   res.Description,
-		CreationTime:                  res.CreationTime,
-		LastModifiedTime:              res.LastModifiedTime,
-		EndTime:                       res.EndTime,
-		EndTimeTimezone:               res.EndTimeTimezone,
-		EarlyEndTime:                  res.EarlyEndTime,
-		Status:                        res.Status,
-		ProjectUID:                    res.ProjectUID,
-		ProjectName:                   res.ProjectName,
-		CommitteeUID:                  res.CommitteeUID,
-		CommitteeName:                 res.CommitteeName,
-		CommitteeType:                 res.CommitteeType,
-		CommitteeVotingStatus:         res.CommitteeVotingStatus,
-		PseudoAnonymity:               res.PseudoAnonymity,
-		TotalVotingRequestInvitations: res.TotalVotingRequestInvitations,
-		NumResponseReceived:           res.NumResponseReceived,
-		PollType:                      res.PollType,
-		NumWinners:                    res.NumWinners,
-		AllowAbstain:                  res.AllowAbstain,
-		AllowVoteChange:               res.AllowVoteChange,
-		QuorumPercentage:              res.QuorumPercentage,
-		WinningThresholdPercentage:    res.WinningThresholdPercentage,
+		UID:                           res.Vote.UID,
+		Name:                          res.Vote.Name,
+		Description:                   res.Vote.Description,
+		CreationTime:                  res.Vote.CreationTime,
+		LastModifiedTime:              res.Vote.LastModifiedTime,
+		EndTime:                       res.Vote.EndTime,
+		EndTimeTimezone:               res.Vote.EndTimeTimezone,
+		EarlyEndTime:                  res.Vote.EarlyEndTime,
+		Status:                        res.Vote.Status,
+		ProjectUID:                    res.Vote.ProjectUID,
+		ProjectName:                   res.Vote.ProjectName,
+		CommitteeUID:                  res.Vote.CommitteeUID,
+		CommitteeName:                 res.Vote.CommitteeName,
+		CommitteeType:                 res.Vote.CommitteeType,
+		CommitteeVotingStatus:         res.Vote.CommitteeVotingStatus,
+		PseudoAnonymity:               res.Vote.PseudoAnonymity,
+		TotalVotingRequestInvitations: res.Vote.TotalVotingRequestInvitations,
+		NumResponseReceived:           res.Vote.NumResponseReceived,
+		PollType:                      res.Vote.PollType,
+		NumWinners:                    res.Vote.NumWinners,
+		AllowAbstain:                  res.Vote.AllowAbstain,
+		AllowVoteChange:               res.Vote.AllowVoteChange,
+		QuorumPercentage:              res.Vote.QuorumPercentage,
+		WinningThresholdPercentage:    res.Vote.WinningThresholdPercentage,
 	}
-	if res.CommitteeFilters != nil {
-		body.CommitteeFilters = make([]string, len(res.CommitteeFilters))
-		for i, val := range res.CommitteeFilters {
+	if res.Vote.CommitteeFilters != nil {
+		body.CommitteeFilters = make([]string, len(res.Vote.CommitteeFilters))
+		for i, val := range res.Vote.CommitteeFilters {
 			body.CommitteeFilters[i] = val
 		}
 	}
-	if res.PollQuestions != nil {
-		body.PollQuestions = make([]*PollQuestionResponseBody, len(res.PollQuestions))
-		for i, val := range res.PollQuestions {
+	if res.Vote.PollQuestions != nil {
+		body.PollQuestions = make([]*PollQuestionResponseBody, len(res.Vote.PollQuestions))
+		for i, val := range res.Vote.PollQuestions {
 			if val == nil {
 				body.PollQuestions[i] = nil
 				continue
@@ -2106,9 +2132,9 @@ func NewGetVoteResponseBody(res *vote.VoteResult) *GetVoteResponseBody {
 			body.PollQuestions[i] = marshalVotePollQuestionToPollQuestionResponseBody(val)
 		}
 	}
-	if res.PollCommentPrompts != nil {
-		body.PollCommentPrompts = make([]*PollCommentPromptResponseBody, len(res.PollCommentPrompts))
-		for i, val := range res.PollCommentPrompts {
+	if res.Vote.PollCommentPrompts != nil {
+		body.PollCommentPrompts = make([]*PollCommentPromptResponseBody, len(res.Vote.PollCommentPrompts))
+		for i, val := range res.Vote.PollCommentPrompts {
 			if val == nil {
 				body.PollCommentPrompts[i] = nil
 				continue
@@ -2122,8 +2148,8 @@ func NewGetVoteResponseBody(res *vote.VoteResult) *GetVoteResponseBody {
 			body.PollType = "generic"
 		}
 	}
-	if res.CreatedBy != nil {
-		body.CreatedBy = marshalVoteVoteCreatorToVoteCreatorResponseBody(res.CreatedBy)
+	if res.Vote.CreatedBy != nil {
+		body.CreatedBy = marshalVoteVoteCreatorToVoteCreatorResponseBody(res.Vote.CreatedBy)
 	}
 	return body
 }
@@ -2365,42 +2391,42 @@ func NewGetVoteResultsResponseBody(res *vote.VoteResultsResult) *GetVoteResultsR
 
 // NewGetVoteResponseResponseBody builds the HTTP response body from the result
 // of the "get_vote_response" endpoint of the "vote" service.
-func NewGetVoteResponseResponseBody(res *vote.VoteResponseResult) *GetVoteResponseResponseBody {
+func NewGetVoteResponseResponseBody(res *vote.GetVoteResponseResult) *GetVoteResponseResponseBody {
 	body := &GetVoteResponseResponseBody{
-		VoteResponseUID:        res.VoteResponseUID,
-		VoteUID:                res.VoteUID,
-		ProjectUID:             res.ProjectUID,
-		VoteStatus:             res.VoteStatus,
-		Abstained:              res.Abstained,
-		AllowAbstain:           res.AllowAbstain,
-		AllowVoteChange:        res.AllowVoteChange,
-		CanChangeVote:          res.CanChangeVote,
-		WouldEndVote:           res.WouldEndVote,
-		VoteCreationTime:       res.VoteCreationTime,
-		UserName:               res.UserName,
-		ProfilePicture:         res.ProfilePicture,
-		UserID:                 res.UserID,
-		UserEmail:              res.UserEmail,
-		UserRole:               res.UserRole,
-		UserVotingStatus:       res.UserVotingStatus,
-		UserOrgName:            res.UserOrgName,
-		UserOrgID:              res.UserOrgID,
-		SesMessageID:           res.SesMessageID,
-		SesMessageLastSentTime: res.SesMessageLastSentTime,
-		SesBounceType:          res.SesBounceType,
-		SesBounceSubtype:       res.SesBounceSubtype,
-		SesComplaintExists:     res.SesComplaintExists,
-		SesComplaintType:       res.SesComplaintType,
-		SesComplaintDate:       res.SesComplaintDate,
-		SesDeliverySuccessful:  res.SesDeliverySuccessful,
-		SesEmailOpened:         res.SesEmailOpened,
-		SesEmailOpenedLastTime: res.SesEmailOpenedLastTime,
-		SesLinkClicked:         res.SesLinkClicked,
-		SesLinkClickedLastTime: res.SesLinkClickedLastTime,
+		VoteResponseUID:        res.VoteResponse.VoteResponseUID,
+		VoteUID:                res.VoteResponse.VoteUID,
+		ProjectUID:             res.VoteResponse.ProjectUID,
+		VoteStatus:             res.VoteResponse.VoteStatus,
+		Abstained:              res.VoteResponse.Abstained,
+		AllowAbstain:           res.VoteResponse.AllowAbstain,
+		AllowVoteChange:        res.VoteResponse.AllowVoteChange,
+		CanChangeVote:          res.VoteResponse.CanChangeVote,
+		WouldEndVote:           res.VoteResponse.WouldEndVote,
+		VoteCreationTime:       res.VoteResponse.VoteCreationTime,
+		UserName:               res.VoteResponse.UserName,
+		ProfilePicture:         res.VoteResponse.ProfilePicture,
+		UserID:                 res.VoteResponse.UserID,
+		UserEmail:              res.VoteResponse.UserEmail,
+		UserRole:               res.VoteResponse.UserRole,
+		UserVotingStatus:       res.VoteResponse.UserVotingStatus,
+		UserOrgName:            res.VoteResponse.UserOrgName,
+		UserOrgID:              res.VoteResponse.UserOrgID,
+		SesMessageID:           res.VoteResponse.SesMessageID,
+		SesMessageLastSentTime: res.VoteResponse.SesMessageLastSentTime,
+		SesBounceType:          res.VoteResponse.SesBounceType,
+		SesBounceSubtype:       res.VoteResponse.SesBounceSubtype,
+		SesComplaintExists:     res.VoteResponse.SesComplaintExists,
+		SesComplaintType:       res.VoteResponse.SesComplaintType,
+		SesComplaintDate:       res.VoteResponse.SesComplaintDate,
+		SesDeliverySuccessful:  res.VoteResponse.SesDeliverySuccessful,
+		SesEmailOpened:         res.VoteResponse.SesEmailOpened,
+		SesEmailOpenedLastTime: res.VoteResponse.SesEmailOpenedLastTime,
+		SesLinkClicked:         res.VoteResponse.SesLinkClicked,
+		SesLinkClickedLastTime: res.VoteResponse.SesLinkClickedLastTime,
 	}
-	if res.PollAnswers != nil {
-		body.PollAnswers = make([]*VoteAnswerResponseBody, len(res.PollAnswers))
-		for i, val := range res.PollAnswers {
+	if res.VoteResponse.PollAnswers != nil {
+		body.PollAnswers = make([]*VoteAnswerResponseBody, len(res.VoteResponse.PollAnswers))
+		for i, val := range res.VoteResponse.PollAnswers {
 			if val == nil {
 				body.PollAnswers[i] = nil
 				continue
@@ -2408,9 +2434,9 @@ func NewGetVoteResponseResponseBody(res *vote.VoteResponseResult) *GetVoteRespon
 			body.PollAnswers[i] = marshalVoteVoteAnswerToVoteAnswerResponseBody(val)
 		}
 	}
-	if res.CommentResponses != nil {
-		body.CommentResponses = make([]*CommentResponseResponseBody, len(res.CommentResponses))
-		for i, val := range res.CommentResponses {
+	if res.VoteResponse.CommentResponses != nil {
+		body.CommentResponses = make([]*CommentResponseResponseBody, len(res.VoteResponse.CommentResponses))
+		for i, val := range res.VoteResponse.CommentResponses {
 			if val == nil {
 				body.CommentResponses[i] = nil
 				continue
@@ -2638,6 +2664,16 @@ func NewUpdateVoteInternalServerErrorResponseBody(res *vote.InternalServerError)
 // result of the "update_vote" endpoint of the "vote" service.
 func NewUpdateVoteNotFoundResponseBody(res *vote.NotFoundError) *UpdateVoteNotFoundResponseBody {
 	body := &UpdateVoteNotFoundResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewUpdateVotePreconditionFailedResponseBody builds the HTTP response body
+// from the result of the "update_vote" endpoint of the "vote" service.
+func NewUpdateVotePreconditionFailedResponseBody(res *vote.PreconditionFailedError) *UpdateVotePreconditionFailedResponseBody {
+	body := &UpdateVotePreconditionFailedResponseBody{
 		Code:    res.Code,
 		Message: res.Message,
 	}
@@ -3213,6 +3249,17 @@ func NewUpdateVoteResponseNotFoundResponseBody(res *vote.NotFoundError) *UpdateV
 	return body
 }
 
+// NewUpdateVoteResponsePreconditionFailedResponseBody builds the HTTP response
+// body from the result of the "update_vote_response" endpoint of the "vote"
+// service.
+func NewUpdateVoteResponsePreconditionFailedResponseBody(res *vote.PreconditionFailedError) *UpdateVoteResponsePreconditionFailedResponseBody {
+	body := &UpdateVoteResponsePreconditionFailedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
 // NewUpdateVoteResponseServiceUnavailableResponseBody builds the HTTP response
 // body from the result of the "update_vote_response" endpoint of the "vote"
 // service.
@@ -3593,7 +3640,7 @@ func NewGetVotePayload(uid string, token *string) *vote.GetVotePayload {
 }
 
 // NewUpdateVotePayload builds a vote service update_vote endpoint payload.
-func NewUpdateVotePayload(body *UpdateVoteRequestBody, uid string, token *string) *vote.UpdateVotePayload {
+func NewUpdateVotePayload(body *UpdateVoteRequestBody, uid string, ifMatch *string, token *string) *vote.UpdateVotePayload {
 	v := &vote.UpdateVotePayload{
 		Name:                       *body.Name,
 		Description:                *body.Description,
@@ -3650,6 +3697,7 @@ func NewUpdateVotePayload(body *UpdateVoteRequestBody, uid string, token *string
 		v.AllowAbstain = false
 	}
 	v.UID = uid
+	v.IfMatch = ifMatch
 	v.Token = token
 
 	return v
@@ -3769,7 +3817,7 @@ func NewGetVoteResponsePayload(voteResponseUID string, token *string) *vote.GetV
 
 // NewUpdateVoteResponsePayload builds a vote service update_vote_response
 // endpoint payload.
-func NewUpdateVoteResponsePayload(body *UpdateVoteResponseRequestBody, voteResponseUID string, token *string) *vote.UpdateVoteResponsePayload {
+func NewUpdateVoteResponsePayload(body *UpdateVoteResponseRequestBody, voteResponseUID string, ifMatch *string, token *string) *vote.UpdateVoteResponsePayload {
 	v := &vote.UpdateVoteResponsePayload{
 		Abstain: *body.Abstain,
 	}
@@ -3794,6 +3842,7 @@ func NewUpdateVoteResponsePayload(body *UpdateVoteResponseRequestBody, voteRespo
 		}
 	}
 	v.VoteResponseUID = voteResponseUID
+	v.IfMatch = ifMatch
 	v.Token = token
 
 	return v

@@ -241,6 +241,7 @@ func (s *VoteService) UpdateVote(ctx context.Context, voteID string, req *Update
 
 	// Build proxy request - map from UID (LFXv2) to ID (ITX)
 	proxyReq := &itx.UpdatePollRequest{
+		IfMatch:                    req.IfMatch,
 		Name:                       req.Name,
 		Description:                req.Description,
 		EndTime:                    req.EndTime,
@@ -658,6 +659,7 @@ type PollCommentPromptRequest struct {
 
 // UpdateVoteRequest is the internal request type for updating a vote
 type UpdateVoteRequest struct {
+	IfMatch                    string // optional ETag from GET; the update is rejected if the vote changed since
 	Name                       string
 	Description                string
 	EndTime                    string

@@ -93,6 +93,12 @@ func TestMapHTTPError(t *testing.T) {
 			wantType:   domain.ErrorTypeNotFound,
 		},
 		{
+			name:       "412 maps to PreconditionFailed",
+			statusCode: 412,
+			body:       []byte(`{"code":"412","message":"poll has been modified since it was read"}`),
+			wantType:   domain.ErrorTypePreconditionFailed,
+		},
+		{
 			name:       "409 maps to Conflict",
 			statusCode: 409,
 			body:       []byte(`{"message":"already exists"}`),
@@ -556,6 +562,7 @@ func TestClient_MapsITXErrorStatuses(t *testing.T) {
 		{http.StatusBadRequest, domain.ErrorTypeValidation},
 		{http.StatusNotFound, domain.ErrorTypeNotFound},
 		{http.StatusConflict, domain.ErrorTypeConflict},
+		{http.StatusPreconditionFailed, domain.ErrorTypePreconditionFailed},
 		{http.StatusForbidden, domain.ErrorTypeInternal},
 		{http.StatusServiceUnavailable, domain.ErrorTypeUnavailable},
 		{http.StatusInternalServerError, domain.ErrorTypeInternal},
@@ -1079,7 +1086,7 @@ func TestLastVoterBallotContract(t *testing.T) {
 						if err != nil {
 							return nil, err
 						}
-						return converters.ConvertVoteResponseDetailsToResult(details), nil
+						return &votesvc.GetVoteResponseResult{VoteResponse: converters.ConvertVoteResponseDetailsToResult(details)}, nil
 					}
 					formatter := func(ctx context.Context, err error) goahttp.Statuser {
 						var dErr *domain.DomainError
@@ -1163,7 +1170,7 @@ func TestLastVoterBallotContract_StalledPoll(t *testing.T) {
 				if err != nil {
 					return nil, err
 				}
-				return converters.ConvertVoteResponseDetailsToResult(details), nil
+				return &votesvc.GetVoteResponseResult{VoteResponse: converters.ConvertVoteResponseDetailsToResult(details)}, nil
 			}
 			mux := goahttp.NewMuxer()
 			voteserver.MountGetVoteResponseHandler(mux, voteserver.NewGetVoteResponseHandler(getResponse, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, nil, nil))
@@ -1304,7 +1311,7 @@ func TestVoteMethodContract(t *testing.T) {
 			}
 			if tt.method == http.MethodPut {
 				t.Run("generated CLI and client body", func(t *testing.T) {
-					payload, err := voteclient.BuildUpdateVotePayload(body, uid, "")
+					payload, err := voteclient.BuildUpdateVotePayload(body, uid, "", "")
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -1435,8 +1442,11 @@ func lockedBallotUpstream(t *testing.T) (*httptest.Server, *[]string) {
 // conflict becomes the Goa ConflictError, which the generated encoder renders only when the
 // method declares a Conflict response.
 func mirrorHandleError(err error) error {
-	if domain.GetErrorType(err) == domain.ErrorTypeConflict {
+	switch domain.GetErrorType(err) {
+	case domain.ErrorTypeConflict:
 		return &votesvc.ConflictError{Code: "409", Message: err.Error()}
+	case domain.ErrorTypePreconditionFailed:
+		return &votesvc.PreconditionFailedError{Code: "412", Message: err.Error()}
 	}
 	return err
 }
@@ -1749,6 +1759,224 @@ func TestVoteResultsMethodContract(t *testing.T) {
 					t.Fatalf("want vote_id validation error, got %v", err)
 				}
 			})
+		}
+	})
+}
+
+// etagUpstream is a fake ITX that records the If-Match header and body of each request and
+// answers with the given status, ETag header and body.
+func etagUpstream(t *testing.T, status int, etag, body string) (*Client, *[]http.Header, *[]string) {
+	t.Helper()
+	var headers []http.Header
+	var bodies []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		headers = append(headers, r.Header.Clone())
+		bodies = append(bodies, string(b))
+		if etag != "" {
+			w.Header().Set("ETag", etag)
+		}
+		w.WriteHeader(status)
+		_, _ = io.WriteString(w, body)
+	}))
+	t.Cleanup(srv.Close)
+	return NewContractTestClient(srv.Client(), srv.URL+"/"), &headers, &bodies
+}
+
+// TestClient_GetReturnsETag protects reading ITX's ETag response header onto the result, and
+// that a missing header leaves it empty rather than failing.
+func TestClient_GetReturnsETag(t *testing.T) {
+	ctx := context.Background()
+	t.Run("GetPoll", func(t *testing.T) {
+		c, _, _ := etagUpstream(t, http.StatusOK, "7", `{"poll_id":"poll-1"}`)
+		got, err := c.GetPoll(ctx, "poll-1")
+		require.NoError(t, err)
+		assert.Equal(t, "7", got.ETag)
+	})
+	t.Run("GetVote", func(t *testing.T) {
+		c, _, _ := etagUpstream(t, http.StatusOK, "3", `{"vote_id":"vote-1"}`)
+		got, err := c.GetVote(ctx, "vote-1")
+		require.NoError(t, err)
+		assert.Equal(t, "3", got.ETag)
+	})
+	t.Run("absent header leaves ETag empty", func(t *testing.T) {
+		c, _, _ := etagUpstream(t, http.StatusOK, "", `{"poll_id":"poll-1"}`)
+		got, err := c.GetPoll(ctx, "poll-1")
+		require.NoError(t, err)
+		assert.Empty(t, got.ETag)
+	})
+}
+
+// TestClient_UpdateSendsIfMatch protects forwarding If-Match as a header only when set, never
+// inside the JSON body, and the 412 mapping of a stale update.
+func TestClient_UpdateSendsIfMatch(t *testing.T) {
+	ctx := context.Background()
+	updates := map[string]func(c *Client, ifMatch string) error{
+		"UpdatePoll": func(c *Client, ifMatch string) error {
+			_, err := c.UpdatePoll(ctx, "poll-1", &itx.UpdatePollRequest{IfMatch: ifMatch, Name: "n"})
+			return err
+		},
+		"UpdateVote": func(c *Client, ifMatch string) error {
+			return c.UpdateVote(ctx, "vote-1", &itx.UpdateVoteRequest{IfMatch: ifMatch, Abstain: true})
+		},
+	}
+	for name, update := range updates {
+		t.Run(name+"/sends header when set", func(t *testing.T) {
+			c, headers, bodies := etagUpstream(t, http.StatusOK, "", `{"poll_id":"poll-1"}`)
+			require.NoError(t, update(c, "5"))
+			require.Len(t, *headers, 1)
+			assert.Equal(t, "5", (*headers)[0].Get("If-Match"))
+			assert.NotContains(t, (*bodies)[0], "5\"", "If-Match must not leak into the JSON body")
+			assert.NotContains(t, strings.ToLower((*bodies)[0]), "if_match")
+			assert.NotContains(t, strings.ToLower((*bodies)[0]), "ifmatch")
+		})
+		t.Run(name+"/omits header when empty", func(t *testing.T) {
+			c, headers, _ := etagUpstream(t, http.StatusOK, "", `{"poll_id":"poll-1"}`)
+			require.NoError(t, update(c, ""))
+			require.Len(t, *headers, 1)
+			_, present := (*headers)[0]["If-Match"]
+			assert.False(t, present, "no If-Match header when the caller sent none")
+		})
+		t.Run(name+"/stale revision maps to PreconditionFailed", func(t *testing.T) {
+			c, _, _ := etagUpstream(t, http.StatusPreconditionFailed, "", `{"code":"412","message":"modified since it was read"}`)
+			err := update(c, "1")
+			require.Error(t, err)
+			assert.Equal(t, domain.ErrorTypePreconditionFailed, domain.GetErrorType(err))
+			assert.Contains(t, err.Error(), "modified since it was read")
+		})
+	}
+}
+
+// TestVoteETagIfMatchContract drives GET and PUT /votes/{uid} and the vote-response routes
+// through the generated server transport, converters, service and proxy: the ETag from ITX must
+// reach the client as the ETag header, If-Match must reach ITX as a header, and a 412 from ITX
+// must reach the client as 412.
+func TestVoteETagIfMatchContract(t *testing.T) {
+	const (
+		uid       = "a02bdbaf-53b1-4d47-bc04-dd7e459dd308"
+		ballotUID = "b03cdbaf-53b1-4d47-bc04-dd7e459dd309"
+	)
+	var gotIfMatch []string
+	stale := false
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body)
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodGet {
+			w.Header().Set("ETag", "9")
+			if strings.HasSuffix(r.URL.Path, "/"+ballotUID) {
+				_, _ = io.WriteString(w, `{"vote_id":"`+ballotUID+`","poll_id":"`+uid+`","vote_status":"awaiting_response"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"poll_id":"`+uid+`","name":"Synthetic","status":"disabled","project_id":"synthetic-project","committee_id":"`+uid+`"}`)
+			return
+		}
+		gotIfMatch = append(gotIfMatch, r.Header.Get("If-Match"))
+		if stale {
+			w.WriteHeader(http.StatusPreconditionFailed)
+			_, _ = io.WriteString(w, `{"code":"412","message":"modified since it was read"}`)
+			return
+		}
+		if strings.Contains(r.URL.Path, "/poll/") {
+			_, _ = io.WriteString(w, `{"poll_id":"`+uid+`","name":"Synthetic","status":"disabled","project_id":"synthetic-project","committee_id":"`+uid+`"}`)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(upstream.Close)
+	client := NewContractTestClient(upstream.Client(), upstream.URL+"/")
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	voting := service.NewVoteService(nil, client, methodContractIDMapper{}, logger)
+	responses := service.NewVoteResponseService(nil, client, methodContractIDMapper{}, logger)
+	withPrincipal := func(ctx context.Context) context.Context {
+		return context.WithValue(ctx, constants.PrincipalContextID, "synthetic-contract-user")
+	}
+
+	getVote := func(ctx context.Context, payload any) (any, error) {
+		poll, err := voting.GetVote(withPrincipal(ctx), payload.(*votesvc.GetVotePayload).UID)
+		if err != nil {
+			return nil, mirrorHandleError(err)
+		}
+		etag := poll.ETag
+		return &votesvc.GetVoteResult{Vote: converters.ConvertPollResponseToVoteResult(poll), Etag: &etag}, nil
+	}
+	updateVote := func(ctx context.Context, payload any) (any, error) {
+		p := payload.(*votesvc.UpdateVotePayload)
+		poll, err := voting.UpdateVote(withPrincipal(ctx), p.UID, converters.ConvertUpdateVotePayloadToDomain(p))
+		if err != nil {
+			return nil, mirrorHandleError(err)
+		}
+		return converters.ConvertPollResponseToVoteResult(poll), nil
+	}
+	getResponse := func(ctx context.Context, payload any) (any, error) {
+		details, err := responses.GetVoteResponse(withPrincipal(ctx), payload.(*votesvc.GetVoteResponsePayload).VoteResponseUID)
+		if err != nil {
+			return nil, mirrorHandleError(err)
+		}
+		etag := details.Ballot.ETag
+		return &votesvc.GetVoteResponseResult{VoteResponse: converters.ConvertVoteResponseDetailsToResult(details), Etag: &etag}, nil
+	}
+	updateResponse := func(ctx context.Context, payload any) (any, error) {
+		p := payload.(*votesvc.UpdateVoteResponsePayload)
+		req, err := converters.ConvertUpdateVoteResponsePayloadToDomain(p)
+		if err != nil {
+			return nil, mirrorHandleError(err)
+		}
+		return nil, mirrorHandleError(responses.UpdateVoteResponse(withPrincipal(ctx), p.VoteResponseUID, req))
+	}
+	mux := goahttp.NewMuxer()
+	voteserver.MountGetVoteHandler(mux, voteserver.NewGetVoteHandler(getVote, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, nil, nil))
+	voteserver.MountUpdateVoteHandler(mux, voteserver.NewUpdateVoteHandler(updateVote, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, nil, nil))
+	voteserver.MountGetVoteResponseHandler(mux, voteserver.NewGetVoteResponseHandler(getResponse, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, nil, nil))
+	voteserver.MountUpdateVoteResponseHandler(mux, voteserver.NewUpdateVoteResponseHandler(updateResponse, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, nil, nil))
+
+	serve := func(method, path, body, ifMatch string) *httptest.ResponseRecorder {
+		request := httptest.NewRequest(method, path, strings.NewReader(body))
+		request.Header.Set("Content-Type", "application/json")
+		if ifMatch != "" {
+			request.Header.Set("If-Match", ifMatch)
+		}
+		response := httptest.NewRecorder()
+		mux.ServeHTTP(response, request)
+		return response
+	}
+	const updateBody = `{"name":"Synthetic method contract","description":"Updated description","end_time":"2030-02-15T23:59:59Z","end_time_timezone":"UTC","project_uid":"synthetic-project","committee_uid":"` + uid + `","poll_questions":[{"prompt":"Rank candidates","type":"multiple_choice","choices":[{"choice_text":"A"},{"choice_text":"B"},{"choice_text":"C"},{"choice_text":"D"},{"choice_text":"E"}]}]}`
+
+	t.Run("GET vote returns ITX's ETag header", func(t *testing.T) {
+		response := serve(http.MethodGet, "/votes/"+uid, "", "")
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+		assert.Equal(t, "9", response.Header().Get("ETag"))
+		assert.NotContains(t, response.Body.String(), "etag", "the ETag belongs in the header, not the body")
+	})
+	t.Run("GET vote response returns ITX's ETag header", func(t *testing.T) {
+		response := serve(http.MethodGet, "/vote_responses/"+ballotUID, "", "")
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+		assert.Equal(t, "9", response.Header().Get("ETag"))
+	})
+	t.Run("update forwards If-Match to ITX", func(t *testing.T) {
+		gotIfMatch = nil
+		stale = false
+		require.Equal(t, http.StatusOK, serve(http.MethodPut, "/votes/"+uid, updateBody, "9").Code)
+		require.Equal(t, http.StatusNoContent, serve(http.MethodPut, "/vote_responses/"+ballotUID, `{"abstain":true}`, "9").Code)
+		assert.Equal(t, []string{"9", "9"}, gotIfMatch)
+	})
+	t.Run("update without If-Match sends none", func(t *testing.T) {
+		gotIfMatch = nil
+		stale = false
+		require.Equal(t, http.StatusOK, serve(http.MethodPut, "/votes/"+uid, updateBody, "").Code)
+		assert.Equal(t, []string{""}, gotIfMatch)
+	})
+	t.Run("stale update returns 412", func(t *testing.T) {
+		stale = true
+		for _, tc := range []struct{ path, body string }{
+			{"/votes/" + uid, updateBody},
+			{"/vote_responses/" + ballotUID, `{"abstain":true}`},
+		} {
+			response := serve(http.MethodPut, tc.path, tc.body, "1")
+			require.Equal(t, http.StatusPreconditionFailed, response.Code, tc.path+": "+response.Body.String())
+			var body struct{ Code, Message string }
+			require.NoError(t, json.Unmarshal(response.Body.Bytes(), &body))
+			assert.Equal(t, "412", body.Code)
+			assert.Contains(t, body.Message, "modified since it was read")
 		}
 	})
 }

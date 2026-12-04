@@ -187,9 +187,12 @@ func EncodeCreateVoteError(encoder func(context.Context, http.ResponseWriter) go
 // get_vote endpoint.
 func EncodeGetVoteResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
 	return func(ctx context.Context, w http.ResponseWriter, v any) error {
-		res, _ := v.(*vote.VoteResult)
+		res, _ := v.(*vote.GetVoteResult)
 		enc := encoder(ctx, w)
 		body := NewGetVoteResponseBody(res)
+		if res.Etag != nil {
+			w.Header().Set("Etag", *res.Etag)
+		}
 		w.WriteHeader(http.StatusOK)
 		return enc.Encode(body)
 	}
@@ -359,13 +362,18 @@ func DecodeUpdateVoteRequest(mux goahttp.Muxer, decoder func(*http.Request) goah
 		}
 
 		var (
-			uid   string
-			token *string
+			uid     string
+			ifMatch *string
+			token   *string
 
 			params = mux.Vars(r)
 		)
 		uid = params["uid"]
 		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		ifMatchRaw := r.Header.Get("If-Match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		tokenRaw := r.Header.Get("Authorization")
 		if tokenRaw != "" {
 			token = &tokenRaw
@@ -373,7 +381,7 @@ func DecodeUpdateVoteRequest(mux goahttp.Muxer, decoder func(*http.Request) goah
 		if err != nil {
 			return nil, err
 		}
-		payload := NewUpdateVotePayload(&body, uid, token)
+		payload := NewUpdateVotePayload(&body, uid, ifMatch, token)
 		if payload.Token != nil {
 			if strings.Contains(*payload.Token, " ") {
 				// Remove authorization scheme prefix (e.g. "Bearer")
@@ -447,6 +455,19 @@ func EncodeUpdateVoteError(encoder func(context.Context, http.ResponseWriter) go
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusNotFound)
+			return enc.Encode(body)
+		case "PreconditionFailed":
+			var res *vote.PreconditionFailedError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateVotePreconditionFailedResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "ServiceUnavailable":
 			var res *vote.ServiceUnavailableError
@@ -1507,9 +1528,12 @@ func EncodeCreateVoteResponseError(encoder func(context.Context, http.ResponseWr
 // the vote get_vote_response endpoint.
 func EncodeGetVoteResponseResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
 	return func(ctx context.Context, w http.ResponseWriter, v any) error {
-		res, _ := v.(*vote.VoteResponseResult)
+		res, _ := v.(*vote.GetVoteResponseResult)
 		enc := encoder(ctx, w)
 		body := NewGetVoteResponseResponseBody(res)
+		if res.Etag != nil {
+			w.Header().Set("Etag", *res.Etag)
+		}
 		w.WriteHeader(http.StatusOK)
 		return enc.Encode(body)
 	}
@@ -1677,12 +1701,17 @@ func DecodeUpdateVoteResponseRequest(mux goahttp.Muxer, decoder func(*http.Reque
 
 		var (
 			voteResponseUID string
+			ifMatch         *string
 			token           *string
 
 			params = mux.Vars(r)
 		)
 		voteResponseUID = params["vote_response_uid"]
 		err = goa.MergeErrors(err, goa.ValidateFormat("vote_response_uid", voteResponseUID, goa.FormatUUID))
+		ifMatchRaw := r.Header.Get("If-Match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		tokenRaw := r.Header.Get("Authorization")
 		if tokenRaw != "" {
 			token = &tokenRaw
@@ -1690,7 +1719,7 @@ func DecodeUpdateVoteResponseRequest(mux goahttp.Muxer, decoder func(*http.Reque
 		if err != nil {
 			return nil, err
 		}
-		payload := NewUpdateVoteResponsePayload(&body, voteResponseUID, token)
+		payload := NewUpdateVoteResponsePayload(&body, voteResponseUID, ifMatch, token)
 		if payload.Token != nil {
 			if strings.Contains(*payload.Token, " ") {
 				// Remove authorization scheme prefix (e.g. "Bearer")
@@ -1777,6 +1806,19 @@ func EncodeUpdateVoteResponseError(encoder func(context.Context, http.ResponseWr
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusNotFound)
+			return enc.Encode(body)
+		case "PreconditionFailed":
+			var res *vote.PreconditionFailedError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateVoteResponsePreconditionFailedResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "ServiceUnavailable":
 			var res *vote.ServiceUnavailableError

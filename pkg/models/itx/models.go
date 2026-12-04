@@ -53,6 +53,10 @@ type CreatedByInput struct {
 
 // UpdatePollRequest represents the request to update a poll in ITX
 type UpdatePollRequest struct {
+	// IfMatch is sent as the If-Match request header: the update only applies if the poll is still at
+	// this revision. It is not part of the ITX JSON body.
+	IfMatch string `json:"-"`
+
 	Name                       string              `json:"name"`
 	Description                string              `json:"description"`
 	EndTime                    string              `json:"end_time"`
@@ -107,6 +111,10 @@ type PollCommentPromptOutput struct {
 
 // PollResponse represents a poll from ITX
 type PollResponse struct {
+	// ETag is the ETag response header of a GET, which names the poll's revision. It is set by the
+	// proxy client and is not part of the ITX JSON body.
+	ETag string `json:"-"`
+
 	PollID                        string                    `json:"poll_id"`
 	Name                          string                    `json:"name"`
 	Description                   string                    `json:"description"`
@@ -231,6 +239,9 @@ type CreateVoteRequest struct {
 // A plain slice cannot express this: encoding/json's `omitempty` drops both nil
 // and empty slices identically.
 type UpdateVoteRequest struct {
+	// IfMatch is sent as the If-Match request header: the ballot change only applies if the vote is
+	// still at this revision. It is not part of the ITX JSON body.
+	IfMatch          string             `json:"-"`
 	UserVoteContent  []PollAnswerInput  `json:"user_vote_content"`
 	Abstain          bool               `json:"abstain"`
 	CommentResponses *[]CommentResponse `json:"comment_responses,omitempty"`
@@ -285,6 +296,10 @@ func IsSubmittedVoteStatus(status string) bool {
 
 // VoteResponse represents a vote response from ITX
 type VoteResponse struct {
+	// ETag is the ETag response header of a GET, which names the vote's revision. It is set by the
+	// proxy client and is not part of the ITX JSON body.
+	ETag string `json:"-"`
+
 	VoteID                 string            `json:"vote_id"`
 	PollID                 string            `json:"poll_id"`
 	ProjectID              string            `json:"project_id"`
