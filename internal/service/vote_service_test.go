@@ -1512,3 +1512,40 @@ func TestVoteService_ExtendVote_Errors(t *testing.T) {
 		assert.Equal(t, domain.ErrorTypeNotFound, domain.GetErrorType(err))
 	})
 }
+
+func TestVoteService_UpdateVote_ForwardsIfMatch(t *testing.T) {
+	for _, tc := range []struct{ name, ifMatch string }{{"sent", "5"}, {"omitted", ""}} {
+		t.Run(tc.name, func(t *testing.T) {
+			client := &capturePollClient{}
+			svc := NewVoteService(nil, client, &directionIDMapper{}, discardLogger())
+
+			_, err := svc.UpdateVote(ctxWithPrincipal("alice"), "vote-1", &UpdateVoteRequest{IfMatch: tc.ifMatch, ProjectUID: "proj-1"})
+
+			require.NoError(t, err)
+			require.NotNil(t, client.lastUpdate)
+			assert.Equal(t, tc.ifMatch, client.lastUpdate.IfMatch, "the caller's If-Match reaches ITX unchanged, and none is invented")
+		})
+	}
+}
+
+func TestVoteService_UpdateVote_StalePreconditionIsReturnedUnchanged(t *testing.T) {
+	itxErr := domain.NewPreconditionFailedError("vote has been modified since it was read")
+	svc := NewVoteService(nil, &failingPollClient{err: itxErr}, &directionIDMapper{}, discardLogger())
+
+	got, err := svc.UpdateVote(ctxWithPrincipal("alice"), "vote-1", &UpdateVoteRequest{IfMatch: "4", ProjectUID: "proj-1"})
+
+	assert.Nil(t, got)
+	assert.Same(t, itxErr, err)
+	assert.Equal(t, domain.ErrorTypePreconditionFailed, domain.GetErrorType(err))
+}
+
+func TestVoteService_GetVote_PreservesETag(t *testing.T) {
+	client := &capturePollClient{getPollResp: &itx.PollResponse{PollID: "poll-1", ProjectID: "p1", ETag: "7"}}
+	svc := NewVoteService(nil, client, &directionIDMapper{}, discardLogger())
+
+	got, err := svc.GetVote(ctxWithPrincipal("alice"), "poll-1")
+
+	require.NoError(t, err)
+	assert.Equal(t, "7", got.ETag, "the ETag from ITX survives the ID mapping")
+	assert.Equal(t, "project-v2/p1", got.ProjectID)
+}

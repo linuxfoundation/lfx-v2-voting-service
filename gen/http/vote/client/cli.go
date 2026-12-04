@@ -195,7 +195,7 @@ func BuildGetVotePayload(voteGetVoteUID string, voteGetVoteToken string) (*vote.
 
 // BuildUpdateVotePayload builds the payload for the vote update_vote endpoint
 // from CLI flags.
-func BuildUpdateVotePayload(voteUpdateVoteBody string, voteUpdateVoteUID string, voteUpdateVoteToken string) (*vote.UpdateVotePayload, error) {
+func BuildUpdateVotePayload(voteUpdateVoteBody string, voteUpdateVoteUID string, voteUpdateVoteIfMatch string, voteUpdateVoteToken string) (*vote.UpdateVotePayload, error) {
 	var err error
 	var body UpdateVoteRequestBody
 	{
@@ -278,6 +278,12 @@ func BuildUpdateVotePayload(voteUpdateVoteBody string, voteUpdateVoteUID string,
 			return nil, err
 		}
 	}
+	var ifMatch *string
+	{
+		if voteUpdateVoteIfMatch != "" {
+			ifMatch = &voteUpdateVoteIfMatch
+		}
+	}
 	var token *string
 	{
 		if voteUpdateVoteToken != "" {
@@ -346,6 +352,7 @@ func BuildUpdateVotePayload(voteUpdateVoteBody string, voteUpdateVoteUID string,
 		}
 	}
 	v.UID = uid
+	v.IfMatch = ifMatch
 	v.Token = token
 
 	return v, nil
@@ -640,7 +647,7 @@ func BuildGetVoteResponsePayload(voteGetVoteResponseVoteResponseUID string, vote
 
 // BuildUpdateVoteResponsePayload builds the payload for the vote
 // update_vote_response endpoint from CLI flags.
-func BuildUpdateVoteResponsePayload(voteUpdateVoteResponseBody string, voteUpdateVoteResponseVoteResponseUID string, voteUpdateVoteResponseToken string) (*vote.UpdateVoteResponsePayload, error) {
+func BuildUpdateVoteResponsePayload(voteUpdateVoteResponseBody string, voteUpdateVoteResponseVoteResponseUID string, voteUpdateVoteResponseIfMatch string, voteUpdateVoteResponseToken string) (*vote.UpdateVoteResponsePayload, error) {
 	var err error
 	var body UpdateVoteResponseRequestBody
 	{
@@ -674,6 +681,12 @@ func BuildUpdateVoteResponsePayload(voteUpdateVoteResponseBody string, voteUpdat
 			return nil, err
 		}
 	}
+	var ifMatch *string
+	{
+		if voteUpdateVoteResponseIfMatch != "" {
+			ifMatch = &voteUpdateVoteResponseIfMatch
+		}
+	}
 	var token *string
 	{
 		if voteUpdateVoteResponseToken != "" {
@@ -704,6 +717,7 @@ func BuildUpdateVoteResponsePayload(voteUpdateVoteResponseBody string, voteUpdat
 		}
 	}
 	v.VoteResponseUID = voteResponseUID
+	v.IfMatch = ifMatch
 	v.Token = token
 
 	return v, nil
@@ -717,7 +731,7 @@ func BuildCreateVoteResponseByLinkPayload(voteCreateVoteResponseByLinkBody strin
 	{
 		err = json.Unmarshal([]byte(voteCreateVoteResponseByLinkBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"abstain\": true,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"vote_token\": \"v1.k2026a.eyJ2IjoiOGYzYzJhMWUtNGI1ZC00ZTZmLTlhN2ItMWMyZDNlNGY1YTZiIiwiciI6ImNiYTE0ZjQwLTE2MzYtMTFlYy05NjIxLTAyNDJhYzEzMDAwMiIsImlhdCI6MTc5MzIzMjAwMH0.vY-4FhdIHtowj0UaclJQCHvcT86Fqs47AV_AQMMNKrU\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"abstain\": false,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"vote_token\": \"v1.k2026a.eyJ2IjoiOGYzYzJhMWUtNGI1ZC00ZTZmLTlhN2ItMWMyZDNlNGY1YTZiIiwiciI6ImNiYTE0ZjQwLTE2MzYtMTFlYy05NjIxLTAyNDJhYzEzMDAwMiIsImlhdCI6MTc5MzIzMjAwMH0.vY-4FhdIHtowj0UaclJQCHvcT86Fqs47AV_AQMMNKrU\"\n   }'")
 		}
 		if utf8.RuneCountInString(body.VoteToken) < 1 {
 			err = goa.MergeErrors(err, goa.InvalidLengthError("body.vote_token", body.VoteToken, utf8.RuneCountInString(body.VoteToken), 1, true))
@@ -786,7 +800,7 @@ func BuildUpdateVoteResponseByLinkPayload(voteUpdateVoteResponseByLinkBody strin
 	{
 		err = json.Unmarshal([]byte(voteUpdateVoteResponseByLinkBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"abstain\": false,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"vote_token\": \"v1.k2026a.eyJ2IjoiOGYzYzJhMWUtNGI1ZC00ZTZmLTlhN2ItMWMyZDNlNGY1YTZiIiwiciI6ImNiYTE0ZjQwLTE2MzYtMTFlYy05NjIxLTAyNDJhYzEzMDAwMiIsImlhdCI6MTc5MzIzMjAwMH0.vY-4FhdIHtowj0UaclJQCHvcT86Fqs47AV_AQMMNKrU\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"abstain\": true,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"vote_token\": \"v1.k2026a.eyJ2IjoiOGYzYzJhMWUtNGI1ZC00ZTZmLTlhN2ItMWMyZDNlNGY1YTZiIiwiciI6ImNiYTE0ZjQwLTE2MzYtMTFlYy05NjIxLTAyNDJhYzEzMDAwMiIsImlhdCI6MTc5MzIzMjAwMH0.vY-4FhdIHtowj0UaclJQCHvcT86Fqs47AV_AQMMNKrU\"\n   }'")
 		}
 		if utf8.RuneCountInString(body.VoteToken) < 1 {
 			err = goa.MergeErrors(err, goa.InvalidLengthError("body.vote_token", body.VoteToken, utf8.RuneCountInString(body.VoteToken), 1, true))

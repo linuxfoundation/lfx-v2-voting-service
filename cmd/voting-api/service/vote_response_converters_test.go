@@ -596,3 +596,18 @@ func TestConvertUpdateVoteResponseByLinkPayloadToDomain(t *testing.T) {
 		}
 	})
 }
+
+// TestConvertUpdateVoteResponsePayloadToDomain_IfMatch guards the optional If-Match header hop
+// for ballot updates.
+func TestConvertUpdateVoteResponsePayloadToDomain_IfMatch(t *testing.T) {
+	t.Run("sent header is carried through", func(t *testing.T) {
+		req, err := ConvertUpdateVoteResponsePayloadToDomain(&votesvc.UpdateVoteResponsePayload{Abstain: true, IfMatch: utils.StringPtr("4")})
+		require.NoError(t, err)
+		assert.Equal(t, "4", req.IfMatch)
+	})
+	t.Run("absent header stays empty", func(t *testing.T) {
+		req, err := ConvertUpdateVoteResponsePayloadToDomain(&votesvc.UpdateVoteResponsePayload{Abstain: true})
+		require.NoError(t, err)
+		assert.Empty(t, req.IfMatch)
+	})
+}

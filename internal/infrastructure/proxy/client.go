@@ -215,6 +215,7 @@ func (c *Client) GetPoll(ctx context.Context, pollID string) (*itx.PollResponse,
 	if err := json.Unmarshal(respBody, &result); err != nil {
 		return nil, domain.NewInternalError("failed to parse response", err)
 	}
+	result.ETag = resp.Header.Get("ETag")
 
 	return &result, nil
 }
@@ -238,6 +239,9 @@ func (c *Client) UpdatePoll(ctx context.Context, pollID string, req *itx.UpdateP
 	httpReq.Header.Set("Content-Type", "application/json")
 	httpReq.Header.Set("Accept", "application/json")
 	httpReq.Header.Set("x-scope", "manage:voting")
+	if req.IfMatch != "" {
+		httpReq.Header.Set("If-Match", req.IfMatch)
+	}
 
 	// Execute request
 	resp, err := c.httpClient.Do(httpReq)
@@ -541,6 +545,8 @@ func (c *Client) mapHTTPError(statusCode int, body []byte) error {
 		return domain.NewNotFoundError(message)
 	case http.StatusConflict:
 		return domain.NewConflictError(message)
+	case http.StatusPreconditionFailed:
+		return domain.NewPreconditionFailedError(message)
 	case http.StatusTooManyRequests, http.StatusServiceUnavailable:
 		return domain.NewUnavailableError(message)
 	default:
@@ -628,6 +634,7 @@ func (c *Client) GetVote(ctx context.Context, voteID string) (*itx.VoteResponse,
 	if err := json.Unmarshal(respBody, &result); err != nil {
 		return nil, domain.NewInternalError("failed to parse response", err)
 	}
+	result.ETag = resp.Header.Get("ETag")
 
 	return &result, nil
 }
@@ -650,6 +657,9 @@ func (c *Client) UpdateVote(ctx context.Context, voteID string, req *itx.UpdateV
 	// Set headers (Authorization header is automatically set by OAuth2 transport)
 	httpReq.Header.Set("Content-Type", "application/json")
 	httpReq.Header.Set("x-scope", "manage:voting")
+	if req.IfMatch != "" {
+		httpReq.Header.Set("If-Match", req.IfMatch)
+	}
 
 	// Execute request
 	resp, err := c.httpClient.Do(httpReq)

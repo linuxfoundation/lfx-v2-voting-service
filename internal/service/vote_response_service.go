@@ -388,6 +388,7 @@ func (s *VoteResponseService) verifyVoteLink(ctx context.Context, token string) 
 func (s *VoteResponseService) applyVoteResponseUpdate(ctx context.Context, voteID string, req *UpdateVoteResponseRequest) error {
 	// Build proxy request
 	proxyReq := &itx.UpdateVoteRequest{
+		IfMatch:         req.IfMatch,
 		UserVoteContent: make([]itx.PollAnswerInput, len(req.UserVoteContent)),
 		Abstain:         req.Abstain,
 	}
@@ -470,6 +471,7 @@ type CreateVoteResponseRequest struct {
 // existing comments); a non-nil pointer (even to an empty slice) means the field was
 // included (validate and replace existing comments).
 type UpdateVoteResponseRequest struct {
+	IfMatch          string // optional ETag from GET; the change is rejected if the ballot changed since
 	UserVoteContent  []VoteAnswerRequest
 	Abstain          bool
 	CommentResponses *[]CommentResponseRequest

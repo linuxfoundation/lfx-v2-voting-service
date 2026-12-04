@@ -290,7 +290,14 @@ func DecodeGetVoteResponse(decoder func(*http.Response) goahttp.Decoder, restore
 			if err != nil {
 				return nil, goahttp.ErrValidationError("vote", "get_vote", err)
 			}
-			res := NewGetVoteVoteResultOK(&body)
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			res := NewGetVoteResultOK(&body, etag)
 			return res, nil
 		case http.StatusBadRequest:
 			var (
@@ -416,6 +423,10 @@ func EncodeUpdateVoteRequest(encoder func(*http.Request) goahttp.Encoder) func(*
 		if !ok {
 			return goahttp.ErrInvalidType("vote", "update_vote", "*vote.UpdateVotePayload", v)
 		}
+		if p.IfMatch != nil {
+			head := *p.IfMatch
+			req.Header.Set("If-Match", head)
+		}
 		if p.Token != nil {
 			head := *p.Token
 			if !strings.Contains(head, " ") {
@@ -440,6 +451,7 @@ func EncodeUpdateVoteRequest(encoder func(*http.Request) goahttp.Encoder) func(*
 //   - "Forbidden" (type *vote.ForbiddenError): http.StatusForbidden
 //   - "InternalServerError" (type *vote.InternalServerError): http.StatusInternalServerError
 //   - "NotFound" (type *vote.NotFoundError): http.StatusNotFound
+//   - "PreconditionFailed" (type *vote.PreconditionFailedError): http.StatusPreconditionFailed
 //   - "ServiceUnavailable" (type *vote.ServiceUnavailableError): http.StatusServiceUnavailable
 //   - "Unauthorized" (type *vote.UnauthorizedError): http.StatusUnauthorized
 //   - error: internal error
@@ -529,6 +541,20 @@ func DecodeUpdateVoteResponse(decoder func(*http.Response) goahttp.Decoder, rest
 				return nil, goahttp.ErrValidationError("vote", "update_vote", err)
 			}
 			return nil, NewUpdateVoteNotFound(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateVotePreconditionFailedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("vote", "update_vote", err)
+			}
+			err = ValidateUpdateVotePreconditionFailedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("vote", "update_vote", err)
+			}
+			return nil, NewUpdateVotePreconditionFailed(&body)
 		case http.StatusServiceUnavailable:
 			var (
 				body UpdateVoteServiceUnavailableResponseBody
@@ -1853,7 +1879,14 @@ func DecodeGetVoteResponseResponse(decoder func(*http.Response) goahttp.Decoder,
 			if err != nil {
 				return nil, goahttp.ErrValidationError("vote", "get_vote_response", err)
 			}
-			res := NewGetVoteResponseVoteResponseResultOK(&body)
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			res := NewGetVoteResponseResultOK(&body, etag)
 			return res, nil
 		case http.StatusBadRequest:
 			var (
@@ -1980,6 +2013,10 @@ func EncodeUpdateVoteResponseRequest(encoder func(*http.Request) goahttp.Encoder
 		if !ok {
 			return goahttp.ErrInvalidType("vote", "update_vote_response", "*vote.UpdateVoteResponsePayload", v)
 		}
+		if p.IfMatch != nil {
+			head := *p.IfMatch
+			req.Header.Set("If-Match", head)
+		}
 		if p.Token != nil {
 			head := *p.Token
 			if !strings.Contains(head, " ") {
@@ -2005,6 +2042,7 @@ func EncodeUpdateVoteResponseRequest(encoder func(*http.Request) goahttp.Encoder
 //   - "Forbidden" (type *vote.ForbiddenError): http.StatusForbidden
 //   - "InternalServerError" (type *vote.InternalServerError): http.StatusInternalServerError
 //   - "NotFound" (type *vote.NotFoundError): http.StatusNotFound
+//   - "PreconditionFailed" (type *vote.PreconditionFailedError): http.StatusPreconditionFailed
 //   - "ServiceUnavailable" (type *vote.ServiceUnavailableError): http.StatusServiceUnavailable
 //   - "Unauthorized" (type *vote.UnauthorizedError): http.StatusUnauthorized
 //   - error: internal error
@@ -2095,6 +2133,20 @@ func DecodeUpdateVoteResponseResponse(decoder func(*http.Response) goahttp.Decod
 				return nil, goahttp.ErrValidationError("vote", "update_vote_response", err)
 			}
 			return nil, NewUpdateVoteResponseNotFound(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateVoteResponsePreconditionFailedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("vote", "update_vote_response", err)
+			}
+			err = ValidateUpdateVoteResponsePreconditionFailedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("vote", "update_vote_response", err)
+			}
+			return nil, NewUpdateVoteResponsePreconditionFailed(&body)
 		case http.StatusServiceUnavailable:
 			var (
 				body UpdateVoteResponseServiceUnavailableResponseBody

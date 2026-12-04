@@ -23,6 +23,7 @@ func TestDomainErrorConstructors(t *testing.T) {
 		{"conflict", NewConflictError, ErrorTypeConflict},
 		{"internal", NewInternalError, ErrorTypeInternal},
 		{"unavailable", NewUnavailableError, ErrorTypeUnavailable},
+		{"precondition failed", NewPreconditionFailedError, ErrorTypePreconditionFailed},
 	}
 
 	for _, tc := range cases {

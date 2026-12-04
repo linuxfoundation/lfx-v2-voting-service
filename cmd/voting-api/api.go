@@ -50,6 +50,8 @@ func createVoteResponseError(code int, err error) error {
 	case http.StatusConflict:
 		// Only vote service has ConflictError
 		return &votesvc.ConflictError{Code: codeStr, Message: msg}
+	case http.StatusPreconditionFailed:
+		return &votesvc.PreconditionFailedError{Code: codeStr, Message: msg}
 	case http.StatusInternalServerError:
 		return &votesvc.InternalServerError{Code: codeStr, Message: msg}
 	case http.StatusServiceUnavailable:
@@ -58,6 +60,14 @@ func createVoteResponseError(code int, err error) error {
 		// Fallback to internal server error
 		return &votesvc.InternalServerError{Code: strconv.Itoa(http.StatusInternalServerError), Message: msg}
 	}
+}
+
+// etagValue returns the ETag to send in a response header, or nil when ITX returned none.
+func etagValue(etag string) *string {
+	if etag == "" {
+		return nil
+	}
+	return &etag
 }
 
 // handleError converts domain errors to HTTP errors
@@ -73,6 +83,8 @@ func handleError(err error) error {
 		code = http.StatusNotFound
 	case domain.ErrorTypeConflict:
 		code = http.StatusConflict
+	case domain.ErrorTypePreconditionFailed:
+		code = http.StatusPreconditionFailed
 	case domain.ErrorTypeUnavailable:
 		code = http.StatusServiceUnavailable
 	case domain.ErrorTypeInternal:

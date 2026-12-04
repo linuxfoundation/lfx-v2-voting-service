@@ -19,9 +19,11 @@ type Service interface {
 	// Create a new vote (proxies to ITX POST /voting/poll)
 	CreateVote(context.Context, *CreateVotePayload) (res *VoteResult, err error)
 	// Get vote details (proxies to ITX GET /voting/poll/{poll_id})
-	GetVote(context.Context, *GetVotePayload) (res *VoteResult, err error)
+	GetVote(context.Context, *GetVotePayload) (res *GetVoteResult, err error)
 	// Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when
-	// status is 'disabled'
+	// status is 'disabled'. Send the ETag returned by GET /votes/{uid} as If-Match
+	// to reject the update with 412 if the vote changed since it was read; without
+	// If-Match the update is applied unconditionally.
 	UpdateVote(context.Context, *UpdateVotePayload) (res *VoteResult, err error)
 	// Delete or cancel a vote (proxies to ITX DELETE /voting/poll/{poll_id}). A
 	// disabled (draft) vote is deleted. An active vote is cancelled: the vote and
@@ -47,9 +49,12 @@ type Service interface {
 	// Submit a vote response (proxies to ITX POST /voting/vote)
 	CreateVoteResponse(context.Context, *CreateVoteResponsePayload) (err error)
 	// Get vote response details (proxies to ITX GET /voting/vote/{vote_id})
-	GetVoteResponse(context.Context, *GetVoteResponsePayload) (res *VoteResponseResult, err error)
+	GetVoteResponse(context.Context, *GetVoteResponsePayload) (res *GetVoteResponseResult, err error)
 	// Update vote response (proxies to ITX PUT /voting/vote/{vote_id}). Returns
-	// 409 when the vote does not allow changing a submitted ballot.
+	// 409 when the vote does not allow changing a submitted ballot. Send the ETag
+	// returned by GET /vote_responses/{vote_response_uid} as If-Match to reject
+	// the change with 412 if the ballot changed since it was read; without
+	// If-Match the change is applied unconditionally.
 	UpdateVoteResponse(context.Context, *UpdateVoteResponsePayload) (err error)
 	// Submit a vote response using a personalized vote link token, without logging
 	// in (proxies to ITX POST /voting/vote). The ballot is identified only by the
@@ -359,6 +364,21 @@ type GetVoteResponsePayload struct {
 	VoteResponseUID string
 }
 
+// GetVoteResponseResult is the result type of the vote service
+// get_vote_response method.
+type GetVoteResponseResult struct {
+	VoteResponse *VoteResponseResult
+	// ETag header value
+	Etag *string
+}
+
+// GetVoteResult is the result type of the vote service get_vote method.
+type GetVoteResult struct {
+	Vote *VoteResult
+	// ETag header value
+	Etag *string
+}
+
 // GetVoteResultsPayload is the payload type of the vote service
 // get_vote_results method.
 type GetVoteResultsPayload struct {
@@ -510,6 +530,15 @@ type PollResultItem struct {
 	MeekStvRoundSummary []*MeekSTVRoundSummary
 }
 
+// Precondition failed error response: the resource changed since the If-Match
+// revision
+type PreconditionFailedError struct {
+	// HTTP status code
+	Code string
+	// Error message
+	Message string
+}
+
 // Vote count at a specific rank
 type RankCount struct {
 	// Rank position
@@ -583,6 +612,8 @@ type UnauthorizedError struct {
 type UpdateVotePayload struct {
 	// JWT token
 	Token *string
+	// If-Match header value for conditional requests
+	IfMatch *string
 	// Vote UID
 	UID string
 	// Vote name
@@ -658,6 +689,8 @@ type UpdateVoteResponseByLinkPayload struct {
 type UpdateVoteResponsePayload struct {
 	// JWT token
 	Token *string
+	// If-Match header value for conditional requests
+	IfMatch *string
 	// Vote response identifier
 	VoteResponseUID string
 	// Vote answers
@@ -794,8 +827,7 @@ type VoteLinkBallotResult struct {
 	Ballot *VoteLinkBallot
 }
 
-// VoteResponseResult is the result type of the vote service get_vote_response
-// method.
+// Vote response details
 type VoteResponseResult struct {
 	// Vote response identifier
 	VoteResponseUID string
@@ -1042,6 +1074,23 @@ func (e *NotFoundError) ErrorName() string {
 // GoaErrorName returns "NotFoundError".
 func (e *NotFoundError) GoaErrorName() string {
 	return "NotFound"
+}
+
+// Error returns an error description.
+func (e *PreconditionFailedError) Error() string {
+	return "Precondition failed error response: the resource changed since the If-Match revision"
+}
+
+// ErrorName returns "PreconditionFailedError".
+//
+// Deprecated: Use GoaErrorName - https://github.com/goadesign/goa/issues/3105
+func (e *PreconditionFailedError) ErrorName() string {
+	return e.GoaErrorName()
+}
+
+// GoaErrorName returns "PreconditionFailedError".
+func (e *PreconditionFailedError) GoaErrorName() string {
+	return "PreconditionFailed"
 }
 
 // Error returns an error description.

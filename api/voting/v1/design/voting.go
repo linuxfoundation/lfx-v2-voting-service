@@ -110,11 +110,18 @@ var _ = Service("vote", func() {
 			Required("uid")
 		})
 
-		Result(VoteResult)
+		Result(func() {
+			Attribute("vote", VoteResult)
+			EtagAttribute()
+			Required("vote")
+		})
 
 		HTTP(func() {
 			GET("/votes/{uid}")
-			Response(StatusOK)
+			Response(StatusOK, func() {
+				Body("vote")
+				Header("etag:ETag")
+			})
 			Response("BadRequest", StatusBadRequest)
 			Response("Unauthorized", StatusUnauthorized)
 			Response("Forbidden", StatusForbidden)
@@ -125,15 +132,20 @@ var _ = Service("vote", func() {
 	})
 
 	Method("update_vote", func() {
-		Description("Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when status is 'disabled'")
+		Description("Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when status is 'disabled'. " +
+			"Send the ETag returned by GET /votes/{uid} as If-Match to reject the update with 412 if the vote changed since " +
+			"it was read; without If-Match the update is applied unconditionally.")
 
 		Security(JWTAuth, func() {
 			Scope("manage:projects")
 			Scope("manage:voting")
 		})
 
+		Error("PreconditionFailed", PreconditionFailedError, "Precondition failed")
+
 		Payload(func() {
 			BearerTokenAttribute()
+			IfMatchAttribute()
 			VoteIDAttribute()
 			VoteNameAttribute()
 			VoteDescriptionAttribute()
@@ -160,11 +172,13 @@ var _ = Service("vote", func() {
 
 		HTTP(func() {
 			PUT("/votes/{uid}")
+			Header("if_match:If-Match")
 			Response(StatusOK)
 			Response("BadRequest", StatusBadRequest)
 			Response("Unauthorized", StatusUnauthorized)
 			Response("Forbidden", StatusForbidden)
 			Response("NotFound", StatusNotFound)
+			Response("PreconditionFailed", StatusPreconditionFailed)
 			Response("InternalServerError", StatusInternalServerError)
 			Response("ServiceUnavailable", StatusServiceUnavailable)
 		})
@@ -409,11 +423,18 @@ var _ = Service("vote", func() {
 			Required("vote_response_uid")
 		})
 
-		Result(VoteResponseResult)
+		Result(func() {
+			Attribute("vote_response", VoteResponseResult)
+			EtagAttribute()
+			Required("vote_response")
+		})
 
 		HTTP(func() {
 			GET("/vote_responses/{vote_response_uid}")
-			Response(StatusOK)
+			Response(StatusOK, func() {
+				Body("vote_response")
+				Header("etag:ETag")
+			})
 			Response("BadRequest", StatusBadRequest)
 			Response("Unauthorized", StatusUnauthorized)
 			Response("Forbidden", StatusForbidden)
@@ -425,15 +446,20 @@ var _ = Service("vote", func() {
 
 	Method("update_vote_response", func() {
 		Description("Update vote response (proxies to ITX PUT /voting/vote/{vote_id}). " +
-			"Returns 409 when the vote does not allow changing a submitted ballot.")
+			"Returns 409 when the vote does not allow changing a submitted ballot. " +
+			"Send the ETag returned by GET /vote_responses/{vote_response_uid} as If-Match to reject the change with 412 " +
+			"if the ballot changed since it was read; without If-Match the change is applied unconditionally.")
 
 		Security(JWTAuth, func() {
 			Scope("manage:projects")
 			Scope("manage:voting")
 		})
 
+		Error("PreconditionFailed", PreconditionFailedError, "Precondition failed")
+
 		Payload(func() {
 			BearerTokenAttribute()
+			IfMatchAttribute()
 
 			Attribute("vote_response_uid", String, "Vote response identifier", func() {
 				Format(FormatUUID)
@@ -447,12 +473,14 @@ var _ = Service("vote", func() {
 
 		HTTP(func() {
 			PUT("/vote_responses/{vote_response_uid}")
+			Header("if_match:If-Match")
 			Response(StatusNoContent)
 			Response("BadRequest", StatusBadRequest)
 			Response("Unauthorized", StatusUnauthorized)
 			Response("Forbidden", StatusForbidden)
 			Response("NotFound", StatusNotFound)
 			Response("Conflict", StatusConflict)
+			Response("PreconditionFailed", StatusPreconditionFailed)
 			Response("InternalServerError", StatusInternalServerError)
 			Response("ServiceUnavailable", StatusServiceUnavailable)
 		})

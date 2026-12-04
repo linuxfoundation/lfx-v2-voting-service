@@ -281,7 +281,7 @@ func TestConvertPollResponseToVoteResultCreatedBy(t *testing.T) {
 
 				result := ConvertPollResponseToVoteResult(&poll)
 				assert.Nil(t, result.CreatedBy)
-				body, err := json.Marshal(voteserver.NewGetVoteResponseBody(result))
+				body, err := json.Marshal(voteserver.NewGetVoteResponseBody(&votesvc.GetVoteResult{Vote: result}))
 				require.NoError(t, err)
 				var wire map[string]any
 				require.NoError(t, json.Unmarshal(body, &wire))
@@ -1019,4 +1019,24 @@ func TestConvertVoteResultsToResult(t *testing.T) {
 
 		assert.Nil(t, got.CommentResults[1].Responses)
 	})
+}
+
+// TestConvertUpdateVotePayloadToDomain_IfMatch guards the optional If-Match header hop: a sent
+// value must reach the domain request unchanged and an absent header must stay empty so the
+// proxy sends no precondition.
+func TestConvertUpdateVotePayloadToDomain_IfMatch(t *testing.T) {
+	t.Run("sent header is carried through", func(t *testing.T) {
+		req := ConvertUpdateVotePayloadToDomain(&votesvc.UpdateVotePayload{IfMatch: utils.StringPtr("12")})
+		assert.Equal(t, "12", req.IfMatch)
+	})
+	t.Run("absent header stays empty", func(t *testing.T) {
+		req := ConvertUpdateVotePayloadToDomain(&votesvc.UpdateVotePayload{})
+		assert.Empty(t, req.IfMatch)
+	})
+}
+
+func TestIfMatchValue(t *testing.T) {
+	assert.Equal(t, "", ifMatchValue(nil))
+	assert.Equal(t, "", ifMatchValue(utils.StringPtr("")))
+	assert.Equal(t, "*", ifMatchValue(utils.StringPtr("*")))
 }

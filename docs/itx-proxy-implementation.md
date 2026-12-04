@@ -426,6 +426,7 @@ type DomainError struct {
 func NewValidationError(message string, err ...error) *DomainError   // 400
 func NewNotFoundError(message string, err ...error) *DomainError     // 404
 func NewConflictError(message string, err ...error) *DomainError     // 409
+func NewPreconditionFailedError(message string, err ...error) *DomainError // 412
 func NewInternalError(message string, err ...error) *DomainError     // 500
 func NewUnavailableError(message string, err ...error) *DomainError  // 503
 ```

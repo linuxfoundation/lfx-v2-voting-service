@@ -41,7 +41,7 @@ func (s *VotingAPI) CreateVoteResponse(ctx context.Context, payload *votesvc.Cre
 }
 
 // GetVoteResponse retrieves vote response details (proxies to ITX GET /voting/vote/{vote_id})
-func (s *VotingAPI) GetVoteResponse(ctx context.Context, payload *votesvc.GetVoteResponsePayload) (*votesvc.VoteResponseResult, error) {
+func (s *VotingAPI) GetVoteResponse(ctx context.Context, payload *votesvc.GetVoteResponsePayload) (*votesvc.GetVoteResponseResult, error) {
 	logger := slog.With("component", "voting_api", "method", "GetVoteResponse")
 
 	logger.InfoContext(ctx, "Get vote response request received", "vote_response_uid", payload.VoteResponseUID)
@@ -58,7 +58,7 @@ func (s *VotingAPI) GetVoteResponse(ctx context.Context, payload *votesvc.GetVot
 
 	logger.InfoContext(ctx, "Vote response retrieved successfully", "vote_response_uid", result.VoteResponseUID)
 
-	return result, nil
+	return &votesvc.GetVoteResponseResult{VoteResponse: result, Etag: etagValue(details.Ballot.ETag)}, nil
 }
 
 // UpdateVoteResponse updates a vote response (proxies to ITX PUT /voting/vote/{vote_id})

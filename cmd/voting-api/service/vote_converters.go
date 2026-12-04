@@ -64,6 +64,7 @@ func ConvertCreateVotePayloadToDomain(payload *votesvc.CreateVotePayload) *servi
 // ConvertUpdateVotePayloadToDomain converts Goa UpdateVotePayload to service UpdateVoteRequest
 func ConvertUpdateVotePayloadToDomain(payload *votesvc.UpdateVotePayload) *service.UpdateVoteRequest {
 	req := &service.UpdateVoteRequest{
+		IfMatch:                    ifMatchValue(payload.IfMatch),
 		Name:                       payload.Name,
 		Description:                payload.Description,
 		EndTime:                    payload.EndTime,
@@ -484,4 +485,12 @@ func ConvertVoteResultsToResult(results *itx.VoteResults) *votesvc.VoteResultsRe
 	}
 
 	return result
+}
+
+// ifMatchValue returns the If-Match header of a request, or "" when it was not sent.
+func ifMatchValue(ifMatch *string) string {
+	if ifMatch == nil {
+		return ""
+	}
+	return *ifMatch
 }

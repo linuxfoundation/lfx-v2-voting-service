@@ -658,8 +658,26 @@ HTTP Status Codes:
 - `403` - Forbidden (insufficient permissions)
 - `404` - Not Found (vote does not exist)
 - `409` - Conflict (business rule violation). Ballot updates (`PUT /vote_responses/{vote_response_uid}`, `PUT /vote_links/responses`) return 409 with ITX's message `this poll does not allow changing a submitted vote` when the vote's `allow_vote_change` is `false`
+- `412` - Precondition Failed. The `If-Match` sent on an update no longer matches the vote or ballot's current revision (see Optimistic concurrency below)
 - `500` - Internal Server Error
 - `503` - Service Unavailable (ITX service down)
+
+### Optimistic concurrency (ETag / If-Match)
+
+`GET /votes/{uid}` and `GET /vote_responses/{vote_response_uid}` return an `ETag` response header naming the resource's current revision, as a bare number (for example `ETag: 7`, the same format as the project and committee services). Create and update responses return no `ETag`; fetch the resource again before the next update.
+
+The `ETag` is the record's revision, for use with `If-Match`. It is not a validator for the response body: the body includes values that can change without the revision changing (for the vote, email delivery metadata and values derived from the poll; for the poll, counts). Do not use it for `If-None-Match` or caching; the service does not support conditional `GET`s.
+
+`PUT /votes/{uid}` and `PUT /vote_responses/{vote_response_uid}` accept an optional `If-Match` request header carrying the `ETag` from the GET:
+
+- Matching revision: the update is applied.
+- Stale revision: `412 Precondition Failed` with ITX's message; fetch the resource again and retry.
+- Not a non-negative number, plain (`7`) or quoted (`"7"`) (the wildcard `*`, weak `W/"7"`, signed or other values): `400`. An empty value means no precondition.
+- Header omitted: the update is applied without a check. `If-Match` is optional for now so existing clients keep working; it will become required once clients send it.
+
+Not covered: `PUT /vote_links/responses`, the other `/vote_links/*` token endpoints, and `enable_vote` take no `If-Match`, so they are never rejected as stale. They still advance the revision, so a client holding an older `ETag` gets a `412` on its next update.
+
+A ballot's revision changes only when its ballot content or membership changes. Email delivery tracking (opens, clicks, bounces) does not change it, so a voter's email activity cannot invalidate their `ETag`. The `ETag` is meant for `If-Match` on updates; do not use it to cache or revalidate the GET response.
 
 ### ITX Service Errors
 

@@ -50,6 +50,12 @@ func TestHandleError(t *testing.T) {
 			wantType: &votesvc.ConflictError{},
 		},
 		{
+			name:     "PreconditionFailed → 412 PreconditionFailedError",
+			input:    domain.NewPreconditionFailedError("vote has been modified"),
+			wantCode: http.StatusPreconditionFailed,
+			wantType: &votesvc.PreconditionFailedError{},
+		},
+		{
 			name:     "Internal → 500 InternalServerError",
 			input:    domain.NewInternalError("unexpected failure"),
 			wantCode: http.StatusInternalServerError,
@@ -108,6 +114,15 @@ func TestHandleError(t *testing.T) {
 				if !errors.As(got, &e) {
 					t.Errorf("want *votesvc.ServiceUnavailableError, got %T", got)
 				}
+			case *votesvc.PreconditionFailedError:
+				var e *votesvc.PreconditionFailedError
+				if !errors.As(got, &e) {
+					t.Errorf("want *votesvc.PreconditionFailedError, got %T", got)
+				} else if e.Code != "412" {
+					t.Errorf("want code 412, got %q", e.Code)
+				}
+			default:
+				t.Fatalf("unchecked wantType %T", tt.wantType)
 			}
 		})
 	}
@@ -126,5 +141,17 @@ func TestHandleError_MessagePreserved(t *testing.T) {
 	}
 	if e.Message != msg {
 		t.Errorf("want message %q, got %q", msg, e.Message)
+	}
+}
+
+// TestEtagValue pins how an ETag from ITX reaches the response header: it is passed through as
+// received, and an absent ETag leaves the header unset rather than sending an empty one.
+func TestEtagValue(t *testing.T) {
+	if got := etagValue(""); got != nil {
+		t.Errorf("an empty ETag must leave the header unset, got %q", *got)
+	}
+	got := etagValue("7")
+	if got == nil || *got != "7" {
+		t.Errorf("want ETag 7, got %v", got)
 	}
 }

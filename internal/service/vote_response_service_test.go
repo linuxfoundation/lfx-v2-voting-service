@@ -737,3 +737,51 @@ func TestVoteResponseService_JWTAuth(t *testing.T) {
 		assert.Nil(t, ctx.Value(constants.PrincipalContextID))
 	})
 }
+
+func TestUpdateVoteResponse_ForwardsIfMatch(t *testing.T) {
+	for _, tc := range []struct{ name, ifMatch string }{{"sent", "9"}, {"omitted", ""}} {
+		t.Run(tc.name, func(t *testing.T) {
+			captured := &captureVoteResponseClient{}
+			svc := newResponseSvc(captured, identityIDMapper{})
+
+			err := svc.UpdateVoteResponse(ctxWithPrincipal("user"), "vote-1", &UpdateVoteResponseRequest{IfMatch: tc.ifMatch})
+
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if captured.lastUpdateReq == nil {
+				t.Fatal("expected UpdateVote to be called")
+			}
+			if captured.lastUpdateReq.IfMatch != tc.ifMatch {
+				t.Errorf("If-Match = %q, want %q", captured.lastUpdateReq.IfMatch, tc.ifMatch)
+			}
+		})
+	}
+}
+
+func TestUpdateVoteResponse_StalePreconditionIsReturnedUnchanged(t *testing.T) {
+	itxErr := domain.NewPreconditionFailedError("vote has been modified since it was read")
+	svc := newResponseSvc(&returnVoteResponseClient{err: itxErr}, identityIDMapper{})
+
+	err := svc.UpdateVoteResponse(ctxWithPrincipal("user"), "vote-1", &UpdateVoteResponseRequest{IfMatch: "8"})
+
+	if err != itxErr {
+		t.Errorf("want the ITX error unchanged, got %v", err)
+	}
+	if domain.GetErrorType(err) != domain.ErrorTypePreconditionFailed {
+		t.Errorf("want ErrorTypePreconditionFailed, got %d", domain.GetErrorType(err))
+	}
+}
+
+func TestGetVoteResponse_PreservesETag(t *testing.T) {
+	svc := newResponseSvc(&returnVoteResponseClient{resp: &itx.VoteResponse{VoteID: "vote-1", ProjectID: "proj-sfid", ETag: "9"}}, prefixIDMapper{})
+
+	result, err := svc.GetVoteResponse(ctxWithPrincipal("user"), "vote-1")
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if result.Ballot.ETag != "9" {
+		t.Errorf("ETag = %q, want 9 (it must survive the ID mapping)", result.Ballot.ETag)
+	}
+}

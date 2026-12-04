@@ -54,10 +54,11 @@ func ParseEndpoint(
 		voteGetVoteUIDFlag   = voteGetVoteFlags.String("uid", "REQUIRED", "Vote UID")
 		voteGetVoteTokenFlag = voteGetVoteFlags.String("token", "", "")
 
-		voteUpdateVoteFlags     = flag.NewFlagSet("update-vote", flag.ExitOnError)
-		voteUpdateVoteBodyFlag  = voteUpdateVoteFlags.String("body", "REQUIRED", "")
-		voteUpdateVoteUIDFlag   = voteUpdateVoteFlags.String("uid", "REQUIRED", "Vote UID")
-		voteUpdateVoteTokenFlag = voteUpdateVoteFlags.String("token", "", "")
+		voteUpdateVoteFlags       = flag.NewFlagSet("update-vote", flag.ExitOnError)
+		voteUpdateVoteBodyFlag    = voteUpdateVoteFlags.String("body", "REQUIRED", "")
+		voteUpdateVoteUIDFlag     = voteUpdateVoteFlags.String("uid", "REQUIRED", "Vote UID")
+		voteUpdateVoteIfMatchFlag = voteUpdateVoteFlags.String("if-match", "", "")
+		voteUpdateVoteTokenFlag   = voteUpdateVoteFlags.String("token", "", "")
 
 		voteDeleteVoteFlags     = flag.NewFlagSet("delete-vote", flag.ExitOnError)
 		voteDeleteVoteUIDFlag   = voteDeleteVoteFlags.String("uid", "REQUIRED", "Vote UID")
@@ -96,6 +97,7 @@ func ParseEndpoint(
 		voteUpdateVoteResponseFlags               = flag.NewFlagSet("update-vote-response", flag.ExitOnError)
 		voteUpdateVoteResponseBodyFlag            = voteUpdateVoteResponseFlags.String("body", "REQUIRED", "")
 		voteUpdateVoteResponseVoteResponseUIDFlag = voteUpdateVoteResponseFlags.String("vote-response-uid", "REQUIRED", "Vote response identifier")
+		voteUpdateVoteResponseIfMatchFlag         = voteUpdateVoteResponseFlags.String("if-match", "", "")
 		voteUpdateVoteResponseTokenFlag           = voteUpdateVoteResponseFlags.String("token", "", "")
 
 		voteCreateVoteResponseByLinkFlags     = flag.NewFlagSet("create-vote-response-by-link", flag.ExitOnError)
@@ -247,7 +249,7 @@ func ParseEndpoint(
 				data, err = votec.BuildGetVotePayload(*voteGetVoteUIDFlag, *voteGetVoteTokenFlag)
 			case "update-vote":
 				endpoint = c.UpdateVote()
-				data, err = votec.BuildUpdateVotePayload(*voteUpdateVoteBodyFlag, *voteUpdateVoteUIDFlag, *voteUpdateVoteTokenFlag)
+				data, err = votec.BuildUpdateVotePayload(*voteUpdateVoteBodyFlag, *voteUpdateVoteUIDFlag, *voteUpdateVoteIfMatchFlag, *voteUpdateVoteTokenFlag)
 			case "delete-vote":
 				endpoint = c.DeleteVote()
 				data, err = votec.BuildDeleteVotePayload(*voteDeleteVoteUIDFlag, *voteDeleteVoteTokenFlag)
@@ -274,7 +276,7 @@ func ParseEndpoint(
 				data, err = votec.BuildGetVoteResponsePayload(*voteGetVoteResponseVoteResponseUIDFlag, *voteGetVoteResponseTokenFlag)
 			case "update-vote-response":
 				endpoint = c.UpdateVoteResponse()
-				data, err = votec.BuildUpdateVoteResponsePayload(*voteUpdateVoteResponseBodyFlag, *voteUpdateVoteResponseVoteResponseUIDFlag, *voteUpdateVoteResponseTokenFlag)
+				data, err = votec.BuildUpdateVoteResponsePayload(*voteUpdateVoteResponseBodyFlag, *voteUpdateVoteResponseVoteResponseUIDFlag, *voteUpdateVoteResponseIfMatchFlag, *voteUpdateVoteResponseTokenFlag)
 			case "create-vote-response-by-link":
 				endpoint = c.CreateVoteResponseByLink()
 				data, err = votec.BuildCreateVoteResponseByLinkPayload(*voteCreateVoteResponseByLinkBodyFlag, *voteCreateVoteResponseByLinkTokenFlag)
@@ -304,7 +306,7 @@ func voteUsage() {
 	fmt.Fprintln(os.Stderr, "COMMAND:")
 	fmt.Fprintln(os.Stderr, `    create-vote: Create a new vote (proxies to ITX POST /voting/poll)`)
 	fmt.Fprintln(os.Stderr, `    get-vote: Get vote details (proxies to ITX GET /voting/poll/{poll_id})`)
-	fmt.Fprintln(os.Stderr, `    update-vote: Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when status is 'disabled'`)
+	fmt.Fprintln(os.Stderr, `    update-vote: Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when status is 'disabled'. Send the ETag returned by GET /votes/{uid} as If-Match to reject the update with 412 if the vote changed since it was read; without If-Match the update is applied unconditionally.`)
 	fmt.Fprintln(os.Stderr, `    delete-vote: Delete or cancel a vote (proxies to ITX DELETE /voting/poll/{poll_id}). A disabled (draft) vote is deleted. An active vote is cancelled: the vote and its responses are permanently removed, and recipients receive a cancellation notice; response cleanup runs asynchronously. Ended votes, whether closed early, closed automatically or past end_time, cannot be deleted; ITX returns 400 'ended polls cannot be deleted'. Requires writer on the vote.`)
 	fmt.Fprintln(os.Stderr, `    extend-vote: Extend a vote's end time (proxies to ITX POST /voting/poll/{poll_id}/extend)`)
 	fmt.Fprintln(os.Stderr, `    end-vote: End an active vote immediately (proxies to ITX POST /voting/poll/{poll_id}/end). Idempotent for an already-ended vote; a disabled vote returns 409. Ending preserves the vote and its results; to cancel and remove an active vote use delete_vote.`)
@@ -313,7 +315,7 @@ func voteUsage() {
 	fmt.Fprintln(os.Stderr, `    get-vote-results: Get vote results (proxies to ITX GET /voting/poll/{poll_id}/results)`)
 	fmt.Fprintln(os.Stderr, `    create-vote-response: Submit a vote response (proxies to ITX POST /voting/vote)`)
 	fmt.Fprintln(os.Stderr, `    get-vote-response: Get vote response details (proxies to ITX GET /voting/vote/{vote_id})`)
-	fmt.Fprintln(os.Stderr, `    update-vote-response: Update vote response (proxies to ITX PUT /voting/vote/{vote_id}). Returns 409 when the vote does not allow changing a submitted ballot.`)
+	fmt.Fprintln(os.Stderr, `    update-vote-response: Update vote response (proxies to ITX PUT /voting/vote/{vote_id}). Returns 409 when the vote does not allow changing a submitted ballot. Send the ETag returned by GET /vote_responses/{vote_response_uid} as If-Match to reject the change with 412 if the ballot changed since it was read; without If-Match the change is applied unconditionally.`)
 	fmt.Fprintln(os.Stderr, `    create-vote-response-by-link: Submit a vote response using a personalized vote link token, without logging in (proxies to ITX POST /voting/vote). The ballot is identified only by the token. External callers send no Authorization header: the gateway (Heimdall) admits the request anonymously and supplies the JWT shown in this spec's security requirement.`)
 	fmt.Fprintln(os.Stderr, `    update-vote-response-by-link: Update a vote response using a personalized vote link token, without logging in (proxies to ITX PUT /voting/vote/{vote_id}). The ballot is identified only by the token. External callers send no Authorization header: the gateway (Heimdall) admits the request anonymously and supplies the JWT shown in this spec's security requirement. Omitting comment_responses preserves existing comments; including it (even empty) replaces them. Returns 409 when the vote does not allow changing a submitted ballot.`)
 	fmt.Fprintln(os.Stderr, `    get-vote-ballot-by-link: Get the vote's questions and the link holder's own ballot using a personalized vote link token, without logging in. The vote and ballot are identified only by the token. External callers send no Authorization header: the gateway (Heimdall) admits the request anonymously and supplies the JWT shown in this spec's security requirement.`)
@@ -367,21 +369,23 @@ func voteUpdateVoteUsage() {
 	fmt.Fprintf(os.Stderr, "%s [flags] vote update-vote", os.Args[0])
 	fmt.Fprint(os.Stderr, " -body JSON")
 	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -if-match STRING")
 	fmt.Fprint(os.Stderr, " -token STRING")
 	fmt.Fprintln(os.Stderr)
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when status is 'disabled'`)
+	fmt.Fprintln(os.Stderr, `Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when status is 'disabled'. Send the ETag returned by GET /votes/{uid} as If-Match to reject the update with 412 if the vote changed since it was read; without If-Match the update is applied unconditionally.`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)
 	fmt.Fprintln(os.Stderr, `    -uid STRING: Vote UID`)
+	fmt.Fprintln(os.Stderr, `    -if-match STRING: `)
 	fmt.Fprintln(os.Stderr, `    -token STRING: `)
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "vote update-vote --body '{\n      \"allow_abstain\": true,\n      \"allow_vote_change\": false,\n      \"committee_filters\": [\n         \"Voting Rep\",\n         \"Alternate Voting Rep\"\n      ],\n      \"committee_uid\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\",\n      \"committee_uids\": [\n         \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\",\n         \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n      ],\n      \"description\": \"Vote for the TSC members for Q1 2026\",\n      \"end_time\": \"2026-02-15T23:59:59Z\",\n      \"end_time_timezone\": \"America/New_York\",\n      \"name\": \"Q1 2026 Technical Steering Committee Election\",\n      \"num_winners\": 2,\n      \"poll_comment_prompts\": [\n         {\n            \"prompt\": \"Please provide any additional feedback\"\n         },\n         {\n            \"prompt\": \"Please provide any additional feedback\"\n         }\n      ],\n      \"poll_questions\": [\n         {\n            \"choices\": [\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               },\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               },\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               }\n            ],\n            \"prompt\": \"Who should be elected to the TSC?\",\n            \"question_id\": \"b479cb66-8b68-48ec-a636-9a46b745a54f\",\n            \"type\": \"single_choice\"\n         },\n         {\n            \"choices\": [\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               },\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               },\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               }\n            ],\n            \"prompt\": \"Who should be elected to the TSC?\",\n            \"question_id\": \"b479cb66-8b68-48ec-a636-9a46b745a54f\",\n            \"type\": \"single_choice\"\n         }\n      ],\n      \"poll_type\": \"meek_stv\",\n      \"project_uid\": \"a09P000000DsCBuIRT\",\n      \"pseudo_anonymity\": false,\n      \"quorum_percentage\": 50,\n      \"winning_threshold_percentage\": 51\n   }' --uid \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\" --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "vote update-vote --body '{\n      \"allow_abstain\": true,\n      \"allow_vote_change\": false,\n      \"committee_filters\": [\n         \"Voting Rep\",\n         \"Alternate Voting Rep\"\n      ],\n      \"committee_uid\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\",\n      \"committee_uids\": [\n         \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\",\n         \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n      ],\n      \"description\": \"Vote for the TSC members for Q1 2026\",\n      \"end_time\": \"2026-02-15T23:59:59Z\",\n      \"end_time_timezone\": \"America/New_York\",\n      \"name\": \"Q1 2026 Technical Steering Committee Election\",\n      \"num_winners\": 2,\n      \"poll_comment_prompts\": [\n         {\n            \"prompt\": \"Please provide any additional feedback\"\n         },\n         {\n            \"prompt\": \"Please provide any additional feedback\"\n         }\n      ],\n      \"poll_questions\": [\n         {\n            \"choices\": [\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               },\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               },\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               }\n            ],\n            \"prompt\": \"Who should be elected to the TSC?\",\n            \"question_id\": \"b479cb66-8b68-48ec-a636-9a46b745a54f\",\n            \"type\": \"single_choice\"\n         },\n         {\n            \"choices\": [\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               },\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               },\n               {\n                  \"choice_id\": \"c7b1c4d3-f7b3-40c8-92ca-849b332316b1\",\n                  \"choice_text\": \"John Doe\"\n               }\n            ],\n            \"prompt\": \"Who should be elected to the TSC?\",\n            \"question_id\": \"b479cb66-8b68-48ec-a636-9a46b745a54f\",\n            \"type\": \"single_choice\"\n         }\n      ],\n      \"poll_type\": \"meek_stv\",\n      \"project_uid\": \"a09P000000DsCBuIRT\",\n      \"pseudo_anonymity\": false,\n      \"quorum_percentage\": 50,\n      \"winning_threshold_percentage\": 51\n   }' --uid \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\" --if-match \"123\" --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
 }
 
 func voteDeleteVoteUsage() {
@@ -553,21 +557,23 @@ func voteUpdateVoteResponseUsage() {
 	fmt.Fprintf(os.Stderr, "%s [flags] vote update-vote-response", os.Args[0])
 	fmt.Fprint(os.Stderr, " -body JSON")
 	fmt.Fprint(os.Stderr, " -vote-response-uid STRING")
+	fmt.Fprint(os.Stderr, " -if-match STRING")
 	fmt.Fprint(os.Stderr, " -token STRING")
 	fmt.Fprintln(os.Stderr)
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Update vote response (proxies to ITX PUT /voting/vote/{vote_id}). Returns 409 when the vote does not allow changing a submitted ballot.`)
+	fmt.Fprintln(os.Stderr, `Update vote response (proxies to ITX PUT /voting/vote/{vote_id}). Returns 409 when the vote does not allow changing a submitted ballot. Send the ETag returned by GET /vote_responses/{vote_response_uid} as If-Match to reject the change with 412 if the ballot changed since it was read; without If-Match the change is applied unconditionally.`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)
 	fmt.Fprintln(os.Stderr, `    -vote-response-uid STRING: Vote response identifier`)
+	fmt.Fprintln(os.Stderr, `    -if-match STRING: `)
 	fmt.Fprintln(os.Stderr, `    -token STRING: `)
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "vote update-vote-response --body '{\n      \"abstain\": false,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ]\n   }' --vote-response-uid \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\" --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "vote update-vote-response --body '{\n      \"abstain\": false,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ]\n   }' --vote-response-uid \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\" --if-match \"123\" --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
 }
 
 func voteCreateVoteResponseByLinkUsage() {
@@ -587,7 +593,7 @@ func voteCreateVoteResponseByLinkUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "vote create-vote-response-by-link --body '{\n      \"abstain\": true,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"vote_token\": \"v1.k2026a.eyJ2IjoiOGYzYzJhMWUtNGI1ZC00ZTZmLTlhN2ItMWMyZDNlNGY1YTZiIiwiciI6ImNiYTE0ZjQwLTE2MzYtMTFlYy05NjIxLTAyNDJhYzEzMDAwMiIsImlhdCI6MTc5MzIzMjAwMH0.vY-4FhdIHtowj0UaclJQCHvcT86Fqs47AV_AQMMNKrU\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "vote create-vote-response-by-link --body '{\n      \"abstain\": false,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"vote_token\": \"v1.k2026a.eyJ2IjoiOGYzYzJhMWUtNGI1ZC00ZTZmLTlhN2ItMWMyZDNlNGY1YTZiIiwiciI6ImNiYTE0ZjQwLTE2MzYtMTFlYy05NjIxLTAyNDJhYzEzMDAwMiIsImlhdCI6MTc5MzIzMjAwMH0.vY-4FhdIHtowj0UaclJQCHvcT86Fqs47AV_AQMMNKrU\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
 }
 
 func voteUpdateVoteResponseByLinkUsage() {
@@ -607,7 +613,7 @@ func voteUpdateVoteResponseByLinkUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "vote update-vote-response-by-link --body '{\n      \"abstain\": false,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"vote_token\": \"v1.k2026a.eyJ2IjoiOGYzYzJhMWUtNGI1ZC00ZTZmLTlhN2ItMWMyZDNlNGY1YTZiIiwiciI6ImNiYTE0ZjQwLTE2MzYtMTFlYy05NjIxLTAyNDJhYzEzMDAwMiIsImlhdCI6MTc5MzIzMjAwMH0.vY-4FhdIHtowj0UaclJQCHvcT86Fqs47AV_AQMMNKrU\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "vote update-vote-response-by-link --body '{\n      \"abstain\": true,\n      \"comment_responses\": [\n         {\n            \"comment_text\": \"Because the incumbent has done great work this term.\",\n            \"prompt_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"user_vote_content\": [\n         {\n            \"choice_ids\": [\n               \"b03cdbaf-53b1-4d47-bc04-dd7e459dd309\"\n            ],\n            \"question_id\": \"a02bdbaf-53b1-4d47-bc04-dd7e459dd308\"\n         }\n      ],\n      \"vote_token\": \"v1.k2026a.eyJ2IjoiOGYzYzJhMWUtNGI1ZC00ZTZmLTlhN2ItMWMyZDNlNGY1YTZiIiwiciI6ImNiYTE0ZjQwLTE2MzYtMTFlYy05NjIxLTAyNDJhYzEzMDAwMiIsImlhdCI6MTc5MzIzMjAwMH0.vY-4FhdIHtowj0UaclJQCHvcT86Fqs47AV_AQMMNKrU\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
 }
 
 func voteGetVoteBallotByLinkUsage() {
