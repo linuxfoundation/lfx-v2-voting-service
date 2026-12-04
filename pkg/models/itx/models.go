@@ -440,13 +440,16 @@ type IRVRoundSummary struct {
 	Message            string      `json:"message"`
 }
 
-// MeekSTVRoundSummary represents Meek STV round summary
+// MeekSTVRoundSummary represents Meek STV round summary. Meek STV transfers
+// fractions of ballots, so ITX sends ExhaustedVotes and Threshold (the quota)
+// as decimals rounded to two places; they pass through unchanged.
+// RoundNumber and TotalVotes are whole numbers.
 type MeekSTVRoundSummary struct {
 	RoundNumber       int                    `json:"round_number"`
 	Votes             []MeekSTVVoteCount     `json:"votes"`
 	TotalVotes        int                    `json:"total_votes"`
-	ExhaustedVotes    int                    `json:"exhausted_votes"`
-	Threshold         int                    `json:"threshold"`
+	ExhaustedVotes    float64                `json:"exhausted_votes"`
+	Threshold         float64                `json:"threshold"`
 	Message           string                 `json:"message"`
 	ElectedChoices    []MeekSTVElectedChoice `json:"elected_choices"`
 	EliminatedChoices []MeekSTVVoteCount     `json:"eliminated_choices"`
@@ -461,17 +464,20 @@ type VoteCount struct {
 	Percentage float64 `json:"percentage"`
 }
 
-// MeekSTVVoteCount represents vote count in Meek STV
+// MeekSTVVoteCount represents vote count in Meek STV. ITX sends VoteCount as
+// a decimal rounded to two places; it passes through unchanged.
 type MeekSTVVoteCount struct {
-	ChoiceID  string `json:"choice_id"`
-	VoteCount int    `json:"vote_count"`
+	ChoiceID  string  `json:"choice_id"`
+	VoteCount float64 `json:"vote_count"`
 }
 
-// MeekSTVElectedChoice represents an elected choice in Meek STV
+// MeekSTVElectedChoice represents an elected choice in Meek STV. ITX sends
+// VoteCount and SurplusVotes as decimals rounded to two places; they pass
+// through unchanged.
 type MeekSTVElectedChoice struct {
-	ChoiceID     string `json:"choice_id"`
-	VoteCount    int    `json:"vote_count"`
-	SurplusVotes int    `json:"surplus_votes"`
+	ChoiceID     string  `json:"choice_id"`
+	VoteCount    float64 `json:"vote_count"`
+	SurplusVotes float64 `json:"surplus_votes"`
 }
 
 // CommentResult represents the results for a single comment prompt, grouped with every response to it

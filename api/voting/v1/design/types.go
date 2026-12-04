@@ -840,8 +840,8 @@ var MeekSTVRoundSummary = Type("MeekSTVRoundSummary", func() {
 	Attribute("round_number", Int, "Round number")
 	Attribute("votes", ArrayOf(MeekSTVVoteCount), "Vote counts per choice")
 	Attribute("total_votes", Int, "Total votes in this round")
-	Attribute("exhausted_votes", Int, "Number of exhausted votes")
-	Attribute("threshold", Int, "Election threshold")
+	Attribute("exhausted_votes", Float64, "Exhausted ballots in this round; decimal, rounded to two places by ITX")
+	Attribute("threshold", Float64, "Quota needed to be elected; decimal, rounded to two places by ITX")
 	Attribute("message", String, "Round message")
 	Attribute("elected_choices", ArrayOf(MeekSTVElectedChoice), "Elected choices in this round")
 	Attribute("eliminated_choices", ArrayOf(MeekSTVVoteCount), "Eliminated choices in this round")
@@ -856,7 +856,7 @@ var MeekSTVVoteCount = Type("MeekSTVVoteCount", func() {
 	Description("Vote count for Meek STV")
 
 	Attribute("choice_id", String, "Choice identifier")
-	Attribute("vote_count", Int, "Number of votes")
+	Attribute("vote_count", Float64, "Number of votes; decimal, rounded to two places by ITX")
 
 	Required("choice_id", "vote_count")
 })
@@ -866,8 +866,8 @@ var MeekSTVElectedChoice = Type("MeekSTVElectedChoice", func() {
 	Description("Elected choice in Meek STV")
 
 	Attribute("choice_id", String, "Choice identifier")
-	Attribute("vote_count", Int, "Number of votes")
-	Attribute("surplus_votes", Int, "Surplus votes over threshold")
+	Attribute("vote_count", Float64, "Number of votes; decimal, rounded to two places by ITX")
+	Attribute("surplus_votes", Float64, "Surplus votes over threshold; decimal, rounded to two places by ITX")
 
 	Required("choice_id", "vote_count", "surplus_votes")
 })

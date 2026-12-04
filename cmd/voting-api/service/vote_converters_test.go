@@ -904,12 +904,12 @@ func TestConvertVoteResultsToResult(t *testing.T) {
 		got := ConvertVoteResultsToResult(&itx.VoteResults{
 			PollResults: []itx.PollResult{{
 				MeekSTVRoundSummary: []itx.MeekSTVRoundSummary{{
-					RoundNumber: 2, TotalVotes: 30, ExhaustedVotes: 3, Threshold: 11, Message: "round 2",
-					Votes:             []itx.MeekSTVVoteCount{{ChoiceID: "a", VoteCount: 12}},
-					ElectedChoices:    []itx.MeekSTVElectedChoice{{ChoiceID: "a", VoteCount: 12, SurplusVotes: 1}},
-					EliminatedChoices: []itx.MeekSTVVoteCount{{ChoiceID: "c", VoteCount: 2}},
-					TransferredVotes:  []itx.MeekSTVVoteCount{{ChoiceID: "b", VoteCount: 1}},
-					SurplusVotes:      []itx.MeekSTVVoteCount{{ChoiceID: "a", VoteCount: 1}},
+					RoundNumber: 2, TotalVotes: 30, ExhaustedVotes: 0.67, Threshold: 3.33, Message: "round 2",
+					Votes:             []itx.MeekSTVVoteCount{{ChoiceID: "a", VoteCount: 12.5}},
+					ElectedChoices:    []itx.MeekSTVElectedChoice{{ChoiceID: "a", VoteCount: 12.5, SurplusVotes: 0.17}},
+					EliminatedChoices: []itx.MeekSTVVoteCount{{ChoiceID: "c", VoteCount: 2.25}},
+					TransferredVotes:  []itx.MeekSTVVoteCount{{ChoiceID: "b", VoteCount: 0.33}},
+					SurplusVotes:      []itx.MeekSTVVoteCount{{ChoiceID: "a", VoteCount: 0.33}},
 				}},
 			}},
 		})
@@ -918,20 +918,65 @@ func TestConvertVoteResultsToResult(t *testing.T) {
 		m := got.PollResults[0].MeekStvRoundSummary[0]
 		assert.Equal(t, 2, m.RoundNumber)
 		assert.Equal(t, 30, m.TotalVotes)
-		assert.Equal(t, 3, m.ExhaustedVotes)
-		assert.Equal(t, 11, m.Threshold)
+		assert.Equal(t, 0.67, m.ExhaustedVotes)
+		assert.Equal(t, 3.33, m.Threshold)
 		assert.Equal(t, "round 2", m.Message)
 		require.Len(t, m.Votes, 1)
 		assert.Equal(t, "a", m.Votes[0].ChoiceID)
-		assert.Equal(t, 12, m.Votes[0].VoteCount)
+		assert.Equal(t, 12.5, m.Votes[0].VoteCount)
 		require.Len(t, m.ElectedChoices, 1)
-		assert.Equal(t, 1, m.ElectedChoices[0].SurplusVotes)
+		assert.Equal(t, 12.5, m.ElectedChoices[0].VoteCount)
+		assert.Equal(t, 0.17, m.ElectedChoices[0].SurplusVotes)
 		require.Len(t, m.EliminatedChoices, 1)
 		assert.Equal(t, "c", m.EliminatedChoices[0].ChoiceID)
+		assert.Equal(t, 2.25, m.EliminatedChoices[0].VoteCount)
 		require.Len(t, m.TransferredVotes, 1)
 		assert.Equal(t, "b", m.TransferredVotes[0].ChoiceID)
+		assert.Equal(t, 0.33, m.TransferredVotes[0].VoteCount)
 		require.Len(t, m.SurplusVotes, 1)
 		assert.Equal(t, "a", m.SurplusVotes[0].ChoiceID)
+		assert.Equal(t, 0.33, m.SurplusVotes[0].VoteCount)
+	})
+
+	t.Run("Meek STV decimals keep their exact JSON", func(t *testing.T) {
+		got := ConvertVoteResultsToResult(&itx.VoteResults{
+			PollResults: []itx.PollResult{{
+				MeekSTVRoundSummary: []itx.MeekSTVRoundSummary{{
+					RoundNumber: 1, TotalVotes: 30, ExhaustedVotes: 0.67, Threshold: 3.33, Message: "round 1",
+					Votes:          []itx.MeekSTVVoteCount{{ChoiceID: "a", VoteCount: 12.5}},
+					ElectedChoices: []itx.MeekSTVElectedChoice{{ChoiceID: "a", VoteCount: 12.5, SurplusVotes: 0.17}},
+				}},
+			}},
+		})
+
+		body, err := json.Marshal(voteserver.NewGetVoteResultsResponseBody(got))
+		require.NoError(t, err)
+		s := string(body)
+		assert.Contains(t, s, `"threshold":3.33`)
+		assert.Contains(t, s, `"exhausted_votes":0.67`)
+		assert.Contains(t, s, `"vote_count":12.5`)
+		assert.Contains(t, s, `"surplus_votes":0.17`)
+	})
+
+	t.Run("whole-number Meek STV rounds keep integer JSON", func(t *testing.T) {
+		got := ConvertVoteResultsToResult(&itx.VoteResults{
+			PollResults: []itx.PollResult{{
+				MeekSTVRoundSummary: []itx.MeekSTVRoundSummary{{
+					RoundNumber: 1, TotalVotes: 30, ExhaustedVotes: 3, Threshold: 11, Message: "round 1",
+					Votes:          []itx.MeekSTVVoteCount{{ChoiceID: "a", VoteCount: 12}},
+					ElectedChoices: []itx.MeekSTVElectedChoice{{ChoiceID: "a", VoteCount: 12, SurplusVotes: 1}},
+				}},
+			}},
+		})
+
+		body, err := json.Marshal(voteserver.NewGetVoteResultsResponseBody(got))
+		require.NoError(t, err)
+		s := string(body)
+		assert.Contains(t, s, `"threshold":11`)
+		assert.Contains(t, s, `"exhausted_votes":3`)
+		assert.Contains(t, s, `"vote_count":12`)
+		assert.Contains(t, s, `"surplus_votes":1`)
+		assert.NotContains(t, s, ".0", "whole values must not gain a decimal point")
 	})
 
 	t.Run("comment results hide identity fields under pseudo-anonymity", func(t *testing.T) {

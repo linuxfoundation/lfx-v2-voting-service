@@ -1153,6 +1153,48 @@ Optional top-level arrays (`poll_results`, `comment_results`) follow the standar
 
 **Note**: `ranked_choice_votes`, `irv_round_summary`, and `meek_stv_round_summary` are populated only for the corresponding `poll_type` values (`condorcet_irv`, `instant_runoff_vote`, `meek_stv`). For `generic` and `majority` polls, only `generic_choice_votes` is populated, and ITX computes no winner for `majority`. Unpopulated optional keys are omitted from the response entirely (never serialized as `null` or `[]`), which is why the example above has no `ranked_choice_votes` / `irv_round_summary` / `meek_stv_round_summary` keys. `ranked_choice_winner_info` is always present (ITX emits it for every poll type), with `poll_choices: []` when no winner has been determined (the HTTP encoder normalizes nil choices to an empty array). On comment responses, `user_id`, `user_name`, and `profile_picture` are absent entirely when the poll has `pseudo_anonymity` enabled.
 
+#### Meek STV round summary
+
+Meek STV transfers fractions of ballots, so ITX computes the quota and most round counts as decimals and rounds them to two places before returning them. V2 passes these values through unchanged: it does not truncate them or round them again.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `round_number` | integer | Round number |
+| `total_votes` | integer | Total votes in this round |
+| `threshold` | number (decimal) | Quota needed to be elected |
+| `exhausted_votes` | number (decimal) | Exhausted ballots in this round |
+| `votes[].vote_count` | number (decimal) | Votes held by each choice in this round |
+| `elected_choices[].vote_count` | number (decimal) | Votes held by a choice elected this round |
+| `elected_choices[].surplus_votes` | number (decimal) | Votes over the quota for that elected choice |
+| `eliminated_choices[].vote_count` | number (decimal) | Votes held by a choice eliminated this round |
+| `transferred_votes[].vote_count` | number (decimal) | Votes a choice received from an eliminated choice |
+| `surplus_votes[].vote_count` | number (decimal) | Surplus votes a choice received from an elected choice |
+
+Whole values are serialized without a decimal point (`11`, not `11.0`), so results with only whole numbers are byte-for-byte unchanged. The published schema types the decimal fields as `number` (`format: double`); clients generated from an earlier schema that typed them as integers must be regenerated before they can read decimal results.
+
+Example Meek STV round (synthetic):
+
+```json
+{
+  "round_number": 2,
+  "total_votes": 10,
+  "threshold": 3.33,
+  "exhausted_votes": 0.67,
+  "message": "",
+  "votes": [
+    {"choice_id": "a", "vote_count": 3.34},
+    {"choice_id": "b", "vote_count": 3.33},
+    {"choice_id": "c", "vote_count": 2.66}
+  ],
+  "elected_choices": [
+    {"choice_id": "a", "vote_count": 3.34, "surplus_votes": 0.01}
+  ],
+  "transferred_votes": [
+    {"choice_id": "b", "vote_count": 0.33}
+  ]
+}
+```
+
 ---
 
 ### ITX Service API (Underlying)

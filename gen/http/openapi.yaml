@@ -1748,20 +1748,20 @@ definitions:
                 description: Choice identifier
                 example: Nam quisquam.
             surplus_votes:
-                type: integer
-                description: Surplus votes over threshold
-                example: 1091807498434901659
-                format: int64
+                type: number
+                description: Surplus votes over threshold; decimal, rounded to two places by ITX
+                example: 0.11837400617390843
+                format: double
             vote_count:
-                type: integer
-                description: Number of votes
-                example: 8063872219745876018
-                format: int64
+                type: number
+                description: Number of votes; decimal, rounded to two places by ITX
+                example: 0.8742867779293986
+                format: double
         description: Elected choice in Meek STV
         example:
             choice_id: Quia ex et eveniet quis et minima.
-            surplus_votes: 8038770948167904257
-            vote_count: 8214144221318237311
+            surplus_votes: 0.8715652926117
+            vote_count: 0.8905793009862485
         required:
             - choice_id
             - vote_count
@@ -1777,11 +1777,11 @@ definitions:
                 description: Elected choices in this round
                 example:
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
             eliminated_choices:
                 type: array
                 items:
@@ -1789,18 +1789,18 @@ definitions:
                 description: Eliminated choices in this round
                 example:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
             exhausted_votes:
-                type: integer
-                description: Number of exhausted votes
-                example: 2332923877372568143
-                format: int64
+                type: number
+                description: Exhausted ballots in this round; decimal, rounded to two places by ITX
+                example: 0.2529361136090645
+                format: double
             message:
                 type: string
                 description: Round message
@@ -1817,14 +1817,14 @@ definitions:
                 description: Surplus votes
                 example:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
             threshold:
-                type: integer
-                description: Election threshold
-                example: 4423201105018861026
-                format: int64
+                type: number
+                description: Quota needed to be elected; decimal, rounded to two places by ITX
+                example: 0.4795644247401733
+                format: double
             total_votes:
                 type: integer
                 description: Total votes in this round
@@ -1837,11 +1837,11 @@ definitions:
                 description: Transferred votes
                 example:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
             votes:
                 type: array
                 items:
@@ -1849,65 +1849,65 @@ definitions:
                 description: Vote counts per choice
                 example:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
         description: Meek STV round summary
         example:
             elected_choices:
                 - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                  surplus_votes: 7242882982056635045
-                  vote_count: 2122067713395765736
+                  surplus_votes: 0.7852749464204093
+                  vote_count: 0.2300750425025036
                 - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                  surplus_votes: 7242882982056635045
-                  vote_count: 2122067713395765736
+                  surplus_votes: 0.7852749464204093
+                  vote_count: 0.2300750425025036
                 - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                  surplus_votes: 7242882982056635045
-                  vote_count: 2122067713395765736
+                  surplus_votes: 0.7852749464204093
+                  vote_count: 0.2300750425025036
                 - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                  surplus_votes: 7242882982056635045
-                  vote_count: 2122067713395765736
+                  surplus_votes: 0.7852749464204093
+                  vote_count: 0.2300750425025036
             eliminated_choices:
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
-            exhausted_votes: 2134845965475408758
+                  vote_count: 0.0430162196001621
+            exhausted_votes: 0.23146046336903522
             message: Ut exercitationem aspernatur.
             round_number: 8369629854025317614
             surplus_votes:
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
-            threshold: 2344714765549079327
+                  vote_count: 0.0430162196001621
+            threshold: 0.2542144842667152
             total_votes: 5704425367015965859
             transferred_votes:
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
             votes:
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
                 - choice_id: Est deleniti saepe consequatur iste.
-                  vote_count: 396754596991339463
+                  vote_count: 0.0430162196001621
         required:
             - round_number
             - votes
@@ -1924,14 +1924,14 @@ definitions:
                 description: Choice identifier
                 example: Est harum molestias consequatur aperiam.
             vote_count:
-                type: integer
-                description: Number of votes
-                example: 4745439665747082597
-                format: int64
+                type: number
+                description: Number of votes; decimal, rounded to two places by ITX
+                example: 0.5145015995001873
+                format: double
         description: Vote count for Meek STV
         example:
             choice_id: Odit saepe aut dolorum minima.
-            vote_count: 5102084289301864989
+            vote_count: 0.5531690870665243
         required:
             - choice_id
             - vote_count
@@ -2254,94 +2254,94 @@ definitions:
                 example:
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
             question:
                 $ref: '#/definitions/PollQuestionDetail'
             ranked_choice_votes:
@@ -2493,184 +2493,184 @@ definitions:
             meek_stv_round_summary:
                 - elected_choices:
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                   eliminated_choices:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  exhausted_votes: 6908607458123674300
+                      vote_count: 0.0430162196001621
+                  exhausted_votes: 0.7490327214947247
                   message: Ut praesentium.
                   round_number: 4665333749373256763
                   surplus_votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  threshold: 1253979581780836419
+                      vote_count: 0.0430162196001621
+                  threshold: 0.1359567386819247
                   total_votes: 8733038874309402610
                   transferred_votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                   votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                 - elected_choices:
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                   eliminated_choices:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  exhausted_votes: 6908607458123674300
+                      vote_count: 0.0430162196001621
+                  exhausted_votes: 0.7490327214947247
                   message: Ut praesentium.
                   round_number: 4665333749373256763
                   surplus_votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  threshold: 1253979581780836419
+                      vote_count: 0.0430162196001621
+                  threshold: 0.1359567386819247
                   total_votes: 8733038874309402610
                   transferred_votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                   votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                 - elected_choices:
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                   eliminated_choices:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  exhausted_votes: 6908607458123674300
+                      vote_count: 0.0430162196001621
+                  exhausted_votes: 0.7490327214947247
                   message: Ut praesentium.
                   round_number: 4665333749373256763
                   surplus_votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  threshold: 1253979581780836419
+                      vote_count: 0.0430162196001621
+                  threshold: 0.1359567386819247
                   total_votes: 8733038874309402610
                   transferred_votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                   votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                 - elected_choices:
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                     - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                      surplus_votes: 7242882982056635045
-                      vote_count: 2122067713395765736
+                      surplus_votes: 0.7852749464204093
+                      vote_count: 0.2300750425025036
                   eliminated_choices:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  exhausted_votes: 6908607458123674300
+                      vote_count: 0.0430162196001621
+                  exhausted_votes: 0.7490327214947247
                   message: Ut praesentium.
                   round_number: 4665333749373256763
                   surplus_votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
-                  threshold: 1253979581780836419
+                      vote_count: 0.0430162196001621
+                  threshold: 0.1359567386819247
                   total_votes: 8733038874309402610
                   transferred_votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                   votes:
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
                     - choice_id: Est deleniti saepe consequatur iste.
-                      vote_count: 396754596991339463
+                      vote_count: 0.0430162196001621
             question:
                 choices:
                     - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -4597,94 +4597,94 @@ definitions:
                       meek_stv_round_summary:
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 4665333749373256763
                           surplus_votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 4665333749373256763
                           surplus_votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                       question:
                         choices:
                             - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -4881,94 +4881,94 @@ definitions:
                       meek_stv_round_summary:
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 4665333749373256763
                           surplus_votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                         - elected_choices:
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                             - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                              surplus_votes: 7242882982056635045
-                              vote_count: 2122067713395765736
+                              surplus_votes: 0.7852749464204093
+                              vote_count: 0.2300750425025036
                           eliminated_choices:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          exhausted_votes: 6908607458123674300
+                              vote_count: 0.0430162196001621
+                          exhausted_votes: 0.7490327214947247
                           message: Ut praesentium.
                           round_number: 4665333749373256763
                           surplus_votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
-                          threshold: 1253979581780836419
+                              vote_count: 0.0430162196001621
+                          threshold: 0.1359567386819247
                           total_votes: 8733038874309402610
                           transferred_votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                           votes:
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                             - choice_id: Est deleniti saepe consequatur iste.
-                              vote_count: 396754596991339463
+                              vote_count: 0.0430162196001621
                       question:
                         choices:
                             - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -5249,94 +5249,94 @@ definitions:
                   meek_stv_round_summary:
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                   question:
                     choices:
                         - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -5533,94 +5533,94 @@ definitions:
                   meek_stv_round_summary:
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                   question:
                     choices:
                         - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -5817,94 +5817,94 @@ definitions:
                   meek_stv_round_summary:
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                   question:
                     choices:
                         - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669
@@ -6101,94 +6101,94 @@ definitions:
                   meek_stv_round_summary:
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                     - elected_choices:
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                         - choice_id: Voluptates eos dolorem dolore reiciendis nemo qui.
-                          surplus_votes: 7242882982056635045
-                          vote_count: 2122067713395765736
+                          surplus_votes: 0.7852749464204093
+                          vote_count: 0.2300750425025036
                       eliminated_choices:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      exhausted_votes: 6908607458123674300
+                          vote_count: 0.0430162196001621
+                      exhausted_votes: 0.7490327214947247
                       message: Ut praesentium.
                       round_number: 4665333749373256763
                       surplus_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
-                      threshold: 1253979581780836419
+                          vote_count: 0.0430162196001621
+                      threshold: 0.1359567386819247
                       total_votes: 8733038874309402610
                       transferred_votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                       votes:
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                         - choice_id: Est deleniti saepe consequatur iste.
-                          vote_count: 396754596991339463
+                          vote_count: 0.0430162196001621
                   question:
                     choices:
                         - choice_id: c075b62d-4dc8-4a89-a7c5-fbb964fd7669

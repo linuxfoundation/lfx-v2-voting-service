@@ -422,10 +422,10 @@ type InternalServerError struct {
 type MeekSTVElectedChoice struct {
 	// Choice identifier
 	ChoiceID string
-	// Number of votes
-	VoteCount int
-	// Surplus votes over threshold
-	SurplusVotes int
+	// Number of votes; decimal, rounded to two places by ITX
+	VoteCount float64
+	// Surplus votes over threshold; decimal, rounded to two places by ITX
+	SurplusVotes float64
 }
 
 // Meek STV round summary
@@ -436,10 +436,10 @@ type MeekSTVRoundSummary struct {
 	Votes []*MeekSTVVoteCount
 	// Total votes in this round
 	TotalVotes int
-	// Number of exhausted votes
-	ExhaustedVotes int
-	// Election threshold
-	Threshold int
+	// Exhausted ballots in this round; decimal, rounded to two places by ITX
+	ExhaustedVotes float64
+	// Quota needed to be elected; decimal, rounded to two places by ITX
+	Threshold float64
 	// Round message
 	Message string
 	// Elected choices in this round
@@ -456,8 +456,8 @@ type MeekSTVRoundSummary struct {
 type MeekSTVVoteCount struct {
 	// Choice identifier
 	ChoiceID string
-	// Number of votes
-	VoteCount int
+	// Number of votes; decimal, rounded to two places by ITX
+	VoteCount float64
 }
 
 // Not found error response

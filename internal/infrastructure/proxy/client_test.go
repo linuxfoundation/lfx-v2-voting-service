@@ -314,6 +314,26 @@ func TestGetPollResults(t *testing.T) {
 		}
 	})
 
+	t.Run("decimal Meek STV rounds decode", func(t *testing.T) {
+		c, _ := serve(t, http.StatusOK, `{"poll_results":[{"question":{"question_id":"q1"},"meek_stv_round_summary":[{"round_number":1,"total_votes":10,"threshold":3.33,"exhausted_votes":0.67,"message":"round 1",`+
+			`"votes":[{"choice_id":"a","vote_count":3.34}],"elected_choices":[{"choice_id":"a","vote_count":3.34,"surplus_votes":0.01}],`+
+			`"transferred_votes":[{"choice_id":"b","vote_count":0.33}]}]}]}`)
+		got, err := c.GetPollResults(context.Background(), "poll-1")
+		if err != nil {
+			t.Fatalf("GetPollResults returned error: %v", err)
+		}
+		if len(got.PollResults) != 1 || len(got.PollResults[0].MeekSTVRoundSummary) != 1 {
+			t.Fatalf("Meek STV round lost: %+v", got.PollResults)
+		}
+		r := got.PollResults[0].MeekSTVRoundSummary[0]
+		if r.Threshold != 3.33 || r.ExhaustedVotes != 0.67 || r.TotalVotes != 10 {
+			t.Errorf("round fields = %+v", r)
+		}
+		if r.Votes[0].VoteCount != 3.34 || r.ElectedChoices[0].VoteCount != 3.34 || r.ElectedChoices[0].SurplusVotes != 0.01 || r.TransferredVotes[0].VoteCount != 0.33 {
+			t.Errorf("decimal counts changed: %+v", r)
+		}
+	})
+
 	t.Run("wrong scalar type is a parse error", func(t *testing.T) {
 		c, _ := serve(t, http.StatusOK, `{"results_held":"yes"}`)
 		_, err := c.GetPollResults(context.Background(), "poll-1")
