@@ -24,24 +24,32 @@ type Service interface {
 	// status is 'disabled'. Send the ETag returned by GET /votes/{uid} as If-Match
 	// to reject the update with 412 if the vote changed since it was read; without
 	// If-Match the update is applied unconditionally. Update semantics (PUT,
-	// PATCH, ETag): this is a full replacement at the V2 boundary. The service
-	// builds a complete ITX update from the payload, so uid, name, description,
-	// end_time, end_time_timezone and poll_questions are required and the question
-	// list is replaced as sent; project_uid is also needed in practice (an empty
-	// value is rejected with 400). pseudo_anonymity and allow_abstain are always
-	// sent, so an omitted value is sent as false rather than preserved.
-	// allow_vote_change, num_winners, quorum_percentage and
-	// winning_threshold_percentage are left out of the ITX request when omitted,
-	// and so are committee_uids, committee_filters, poll_type and
-	// poll_comment_prompts when omitted or empty (an explicitly empty poll_type is
-	// rejected with 400 as not one of the allowed values). committee_uid is always
-	// sent: when omitted or empty ITX receives an empty committee_id. ITX owns
-	// what an omitted or empty field means for the stored record (ITX preserves
-	// allow_vote_change). If-Match is optional and is forwarded verbatim to ITX,
-	// which does the comparison: a stale value returns 412, a malformed value
-	// returns whatever ITX answers (400 when ITX reports a validation error), and
-	// a missing value returns no error (the update is applied unconditionally;
-	// this endpoint never returns 428). See
+	// PATCH, ETag): this is a full replacement at the V2 boundary, with documented
+	// exceptions for optional fields that are omitted. The service builds a
+	// complete ITX update from the payload, so uid, name, description, end_time,
+	// end_time_timezone and poll_questions are required and the question list is
+	// replaced as sent; project_uid is also needed in practice (an empty value is
+	// rejected with 400). pseudo_anonymity and allow_abstain are always sent, so
+	// an omitted value is sent as false rather than preserved. committee_uid is
+	// always sent: when omitted or empty ITX receives an empty committee_id.
+	// committee_uids, committee_filters and poll_comment_prompts are left out of
+	// the ITX request when omitted or empty. Omitted optional fields, as ITX
+	// applies them: quorum_percentage and winning_threshold_percentage are cleared
+	// (ITX keeps them only for a majority vote, so resend both on every majority
+	// update); poll_type is preserved, and an explicit value replaces it (an
+	// explicitly empty or unknown poll_type is rejected with 400);
+	// allow_vote_change is preserved, and an explicit true or false replaces it;
+	// num_winners is preserved when the stored type is meek_stv, and an explicit
+	// value (2 to 10) replaces it, while a change from another type to meek_stv
+	// with no count uses two winners and a non-meek_stv type does not retain a
+	// previous count. These ITX-side rules are documented in the service's
+	// contract notes and cannot be confirmed from this service, which only omits
+	// the field; ITX owns the effect on the stored record for any field not listed
+	// here. If-Match is optional and is forwarded verbatim to ITX, which does the
+	// comparison: a stale value returns 412, a malformed value returns whatever
+	// ITX answers (400 when ITX reports a validation error), and a missing value
+	// returns no error (the update is applied unconditionally; this endpoint never
+	// returns 428). See
 	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 	UpdateVote(context.Context, *UpdateVotePayload) (res *VoteResult, err error)
 	// Delete or cancel a vote (proxies to ITX DELETE /voting/poll/{poll_id}). A
@@ -60,10 +68,13 @@ type Service interface {
 	EndVote(context.Context, *EndVotePayload) (res *VoteResult, err error)
 	// Enable a vote for voting (proxies to ITX PUT /voting/poll/{poll_id}/enable).
 	// Update semantics (PUT, PATCH, ETag): this is a targeted action, not a
-	// representation update. It takes no request body, changes no other field of
-	// the vote, and returns 204 with no body. If-Match is not applicable: the
-	// endpoint neither reads nor forwards one, so it never returns 412 or 428 for
-	// a stale or missing value. See
+	// representation update. It takes no request body and returns 204 with no
+	// body. Its effect is a state transition: ITX moves the vote from disabled to
+	// active and sends the ballot emails to all recipients, and the vote's
+	// revision advances (a client holding an earlier ETag gets 412 on its next
+	// update). No other field of the vote is changed by the caller. If-Match is
+	// not applicable: the endpoint neither reads nor forwards one, so it never
+	// returns 412 or 428 for a stale or missing value. See
 	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 	EnableVote(context.Context, *EnableVotePayload) (err error)
 	// Bulk resend vote email to select recipients (proxies to ITX POST
