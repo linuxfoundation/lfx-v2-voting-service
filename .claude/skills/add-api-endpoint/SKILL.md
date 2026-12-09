@@ -47,6 +47,8 @@ Method("method_name", func() {
 
 Add types to `api/voting/v1/design/types.go` if the payload or result needs new fields.
 
+For a new or changed PUT or PATCH, the `Description` must state full-replace or merge and declare its If-Match behavior (412 for a stale value, 428 for a missing one on v2-owned resources); see "Update semantics (PUT, PATCH, ETag)" in `AGENTS.md`.
+
 ### Step 2 — Regenerate API code
 
 ```bash

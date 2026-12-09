@@ -23,7 +23,24 @@ type Service interface {
 	// Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when
 	// status is 'disabled'. Send the ETag returned by GET /votes/{uid} as If-Match
 	// to reject the update with 412 if the vote changed since it was read; without
-	// If-Match the update is applied unconditionally.
+	// If-Match the update is applied unconditionally. Update semantics (PUT,
+	// PATCH, ETag): this is a full replacement at the V2 boundary. The service
+	// builds a complete ITX update from the payload, so uid, name, description,
+	// end_time, end_time_timezone and poll_questions are required and the question
+	// list is replaced as sent; project_uid is also needed in practice (an empty
+	// value is rejected with 400). pseudo_anonymity and allow_abstain are always
+	// sent, so an omitted value is sent as false rather than preserved.
+	// allow_vote_change, num_winners, quorum_percentage and
+	// winning_threshold_percentage are left out of the ITX request when omitted,
+	// and so are committee_uid, committee_uids, committee_filters, poll_type and
+	// poll_comment_prompts when omitted or empty; ITX owns what an omitted field
+	// means for the stored record (ITX preserves allow_vote_change). If-Match is
+	// optional and is forwarded verbatim to ITX, which does the comparison: a
+	// stale value returns 412, a malformed value returns whatever ITX answers (400
+	// when ITX reports a validation error), and a missing value returns no error
+	// (the update is applied unconditionally; this endpoint never returns 428).
+	// See
+	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 	UpdateVote(context.Context, *UpdateVotePayload) (res *VoteResult, err error)
 	// Delete or cancel a vote (proxies to ITX DELETE /voting/poll/{poll_id}). A
 	// disabled (draft) vote is deleted. An active vote is cancelled: the vote and
@@ -39,7 +56,13 @@ type Service interface {
 	// disabled vote returns 409. Ending preserves the vote and its results; to
 	// cancel and remove an active vote use delete_vote.
 	EndVote(context.Context, *EndVotePayload) (res *VoteResult, err error)
-	// Enable a vote for voting (proxies to ITX PUT /voting/poll/{poll_id}/enable)
+	// Enable a vote for voting (proxies to ITX PUT /voting/poll/{poll_id}/enable).
+	// Update semantics (PUT, PATCH, ETag): this is a targeted action, not a
+	// representation update. It takes no request body, changes no other field of
+	// the vote, and returns 204 with no body. If-Match is not applicable: the
+	// endpoint neither reads nor forwards one, so it never returns 412 or 428 for
+	// a stale or missing value. See
+	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 	EnableVote(context.Context, *EnableVotePayload) (err error)
 	// Bulk resend vote email to select recipients (proxies to ITX POST
 	// /voting/poll/{poll_id}/bulk_resend)
@@ -54,7 +77,18 @@ type Service interface {
 	// 409 when the vote does not allow changing a submitted ballot. Send the ETag
 	// returned by GET /vote_responses/{vote_response_uid} as If-Match to reject
 	// the change with 412 if the ballot changed since it was read; without
-	// If-Match the change is applied unconditionally.
+	// If-Match the change is applied unconditionally. Update semantics (PUT,
+	// PATCH, ETag): this is mixed, not a pure replace or merge. user_vote_content
+	// and abstain are required and always sent, so the submitted answers are
+	// replaced as sent and an omitted abstain is not preserved. comment_responses
+	// is merged per field: omitting it preserves the ballot's existing comments,
+	// and including it (even as an empty array) validates and replaces them.
+	// If-Match is optional and is forwarded verbatim to ITX, which does the
+	// comparison: a stale value returns 412, a malformed value returns whatever
+	// ITX answers (400 when ITX reports a validation error), and a missing value
+	// returns no error (the change is applied unconditionally; this endpoint never
+	// returns 428). See
+	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 	UpdateVoteResponse(context.Context, *UpdateVoteResponsePayload) (err error)
 	// Submit a vote response using a personalized vote link token, without logging
 	// in (proxies to ITX POST /voting/vote). The ballot is identified only by the
@@ -68,7 +102,16 @@ type Service interface {
 	// gateway (Heimdall) admits the request anonymously and supplies the JWT shown
 	// in this spec's security requirement. Omitting comment_responses preserves
 	// existing comments; including it (even empty) replaces them. Returns 409 when
-	// the vote does not allow changing a submitted ballot.
+	// the vote does not allow changing a submitted ballot. Update semantics (PUT,
+	// PATCH, ETag): same mixed semantics as PUT
+	// /vote_responses/{vote_response_uid}. user_vote_content and abstain are
+	// required and always sent, so the submitted answers are replaced as sent and
+	// an omitted abstain is not preserved; comment_responses is merged per field
+	// (omitted preserves existing comments, included even as an empty array
+	// replaces them). If-Match is not supported: this endpoint declares no
+	// If-Match header and sends none to ITX, so the change is always applied
+	// unconditionally and it never returns 412 or 428. See
+	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md
 	UpdateVoteResponseByLink(context.Context, *UpdateVoteResponseByLinkPayload) (err error)
 	// Get the vote's questions and the link holder's own ballot using a
 	// personalized vote link token, without logging in. The vote and ballot are

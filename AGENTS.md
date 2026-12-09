@@ -119,6 +119,14 @@ To test without a live ITX connection, mock the domain interfaces in `internal/d
 6. Add converters in `cmd/voting-api/service/`
 7. Implement Goa handler in `cmd/voting-api/api.go`
 
+## Update semantics (PUT, PATCH, ETag)
+
+The platform policy is in [update-semantics-policy.md](https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md).
+
+**Rule:** A new or changed PUT or PATCH must state full-replace or merge in its Goa description and declare its If-Match behavior (412 for a stale value, 428 for a missing one on v2-owned resources).
+
+This service proxies ITX, so today `PUT /votes/{uid}` and `PUT /vote_responses/{vote_response_uid}` forward an optional `If-Match` to ITX, which returns 412 for a stale value; a missing value is applied unconditionally and this service returns no 428. The other PUTs (`/votes/{uid}/enable`, `/vote_links/responses`) take no `If-Match`. See `docs/api-contracts.md` (Optimistic concurrency) and each PUT's Goa description.
+
 ## Dangerous Operations
 
 - **Auth middleware** (`internal/middleware/`) — changes affect every request; must be its own PR
