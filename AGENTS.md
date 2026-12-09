@@ -123,7 +123,7 @@ To test without a live ITX connection, mock the domain interfaces in `internal/d
 
 The platform policy is in [update-semantics-policy.md](https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md).
 
-**Rule:** A new or changed PUT or PATCH must state full-replace or merge in its Goa description and declare its If-Match behavior (412 for a stale value, 428 for a missing one on v2-owned resources).
+**Rule:** A new or changed PUT or PATCH must state in its Goa description whether it is a full replace, a merge, or a targeted action (and describe a targeted action's actual effects), and must declare its If-Match behavior. New endpoints on v2-owned resources use 412 for a stale value and 428 for a missing one; an existing endpoint states the status codes it returns today (this service forwards an optional If-Match to ITX and has no 428).
 
 This service proxies ITX, so today `PUT /votes/{uid}` and `PUT /vote_responses/{vote_response_uid}` forward an optional `If-Match` to ITX, which returns 412 for a stale value; a missing value is applied unconditionally and this service returns no 428. The other PUTs (`/votes/{uid}/enable`, `/vote_links/responses`) take no `If-Match`. See `docs/api-contracts.md` (Optimistic concurrency) and each PUT's Goa description.
 

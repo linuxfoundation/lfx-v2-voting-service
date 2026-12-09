@@ -140,8 +140,10 @@ var _ = Service("vote", func() {
 			"and the question list is replaced as sent; project_uid is also needed in practice (an empty value is rejected with 400). " +
 			"pseudo_anonymity and allow_abstain are always sent, so an omitted value is sent as false rather than preserved. " +
 			"allow_vote_change, num_winners, quorum_percentage and winning_threshold_percentage are left out of the ITX request " +
-			"when omitted, and so are committee_uid, committee_uids, committee_filters, poll_type and poll_comment_prompts when " +
-			"omitted or empty; ITX owns what an omitted field means for the stored record (ITX preserves allow_vote_change). " +
+			"when omitted, and so are committee_uids, committee_filters, poll_type and poll_comment_prompts when omitted or empty " +
+			"(an explicitly empty poll_type is rejected with 400 as not one of the allowed values). " +
+			"committee_uid is always sent: when omitted or empty ITX receives an empty committee_id. " +
+			"ITX owns what an omitted or empty field means for the stored record (ITX preserves allow_vote_change). " +
 			"If-Match is optional and is forwarded verbatim to ITX, which does the comparison: a stale value returns 412, " +
 			"a malformed value returns whatever ITX answers (400 when ITX reports a validation error), and a missing value " +
 			"returns no error (the update is applied unconditionally; this endpoint never returns 428). " +
@@ -464,8 +466,9 @@ var _ = Service("vote", func() {
 			"Returns 409 when the vote does not allow changing a submitted ballot. " +
 			"Send the ETag returned by GET /vote_responses/{vote_response_uid} as If-Match to reject the change with 412 " +
 			"if the ballot changed since it was read; without If-Match the change is applied unconditionally. " +
-			"Update semantics (PUT, PATCH, ETag): this is mixed, not a pure replace or merge. user_vote_content and abstain are " +
-			"required and always sent, so the submitted answers are replaced as sent and an omitted abstain is not preserved. " +
+			"Update semantics (PUT, PATCH, ETag): this is mixed, not a pure replace or merge. abstain is required. " +
+			"user_vote_content is optional but always sent: the submitted answers are replaced as sent, and an omitted " +
+			"user_vote_content is forwarded as an empty array rather than preserving the earlier answers. " +
 			"comment_responses is merged per field: omitting it preserves the ballot's existing comments, and including it " +
 			"(even as an empty array) validates and replaces them. " +
 			"If-Match is optional and is forwarded verbatim to ITX, which does the comparison: a stale value returns 412, " +
@@ -551,8 +554,9 @@ var _ = Service("vote", func() {
 			"Omitting comment_responses preserves existing comments; including it (even empty) replaces them. " +
 			"Returns 409 when the vote does not allow changing a submitted ballot. " +
 			"Update semantics (PUT, PATCH, ETag): same mixed semantics as PUT /vote_responses/{vote_response_uid}. " +
-			"user_vote_content and abstain are required and always sent, so the submitted answers are replaced as sent and an " +
-			"omitted abstain is not preserved; comment_responses is merged per field (omitted preserves existing comments, " +
+			"abstain is required. user_vote_content is optional but always sent: the submitted answers are replaced as sent, and " +
+			"an omitted user_vote_content is forwarded as an empty array rather than preserving the earlier answers. " +
+			"comment_responses is merged per field (omitted preserves existing comments, " +
 			"included even as an empty array replaces them). " +
 			"If-Match is not supported: this endpoint declares no If-Match header and sends none to ITX, so the change is " +
 			"always applied unconditionally and it never returns 412 or 428. " +
