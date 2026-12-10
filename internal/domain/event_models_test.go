@@ -373,6 +373,39 @@ func TestPollDBRaw_UnmarshalJSON(t *testing.T) {
 			})
 		}
 	})
+
+	t.Run("decodes majority rules from numbers and strings, dropping missing or malformed values", func(t *testing.T) {
+		intPtr := func(n int) *int { return &n }
+		cases := []struct {
+			name          string
+			rules         string
+			wantQuorum    *int
+			wantThreshold *int
+		}{
+			{name: "numbers", rules: `,"quorum_percentage":50,"winning_threshold_percentage":66`, wantQuorum: intPtr(50), wantThreshold: intPtr(66)},
+			{name: "strings from Meltano", rules: `,"quorum_percentage":"50","winning_threshold_percentage":"66"`, wantQuorum: intPtr(50), wantThreshold: intPtr(66)},
+			{name: "stored zero is kept", rules: `,"quorum_percentage":0`, wantQuorum: intPtr(0)},
+			{name: "only quorum", rules: `,"quorum_percentage":50`, wantQuorum: intPtr(50)},
+			{name: "only threshold", rules: `,"winning_threshold_percentage":"66"`, wantThreshold: intPtr(66)},
+			{name: "absent"},
+			{name: "null", rules: `,"quorum_percentage":null,"winning_threshold_percentage":null`},
+			{name: "empty string", rules: `,"quorum_percentage":"","winning_threshold_percentage":""`},
+			{name: "malformed string", rules: `,"quorum_percentage":"abc","winning_threshold_percentage":66`, wantThreshold: intPtr(66)},
+			{name: "malformed bool", rules: `,"quorum_percentage":true,"winning_threshold_percentage":"66"`, wantThreshold: intPtr(66)},
+			{name: "malformed object", rules: `,"quorum_percentage":50,"winning_threshold_percentage":{}`, wantQuorum: intPtr(50)},
+			{name: "malformed array", rules: `,"quorum_percentage":[1],"winning_threshold_percentage":[1]`},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				var p PollDBRaw
+				require.NoError(t, json.Unmarshal([]byte(`{"poll_id":"poll-1","num_winners":"2"`+tc.rules+`}`), &p))
+				assert.Equal(t, tc.wantQuorum, p.QuorumPercentage)
+				assert.Equal(t, tc.wantThreshold, p.WinningThresholdPercentage)
+				assert.Equal(t, "poll-1", p.PollID, "other fields still decode")
+				assert.Equal(t, 2, p.NumWinners, "other fields still decode")
+			})
+		}
+	})
 }
 
 func TestRankedChoiceAnswerRaw_UnmarshalJSON(t *testing.T) {

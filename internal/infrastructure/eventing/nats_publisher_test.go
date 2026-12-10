@@ -599,6 +599,31 @@ func TestPublishVoteEvent(t *testing.T) {
 		assert.Empty(t, bySubject(msgs, fgaconstants.GenericUpdateAccessSubject))
 	})
 
+	t.Run("indexer data carries majority rules only when set", func(t *testing.T) {
+		indexedData := func(t *testing.T, vote *domain.VoteData) map[string]any {
+			t.Helper()
+			publisher, _, seen := newRecordingPublisher(t)
+			require.NoError(t, publisher.PublishVoteEvent(context.Background(), "updated", vote))
+			idx := bySubject(seen(), IndexVoteSubject)
+			require.Len(t, idx, 1)
+			var data map[string]any
+			require.NoError(t, json.Unmarshal(decodeIndexer(t, idx[0]).Data, &data))
+			return data
+		}
+
+		quorum, threshold := 50, 66
+		vote := testVote()
+		vote.QuorumPercentage = &quorum
+		vote.WinningThresholdPercentage = &threshold
+		data := indexedData(t, vote)
+		assert.Equal(t, float64(50), data["quorum_percentage"])
+		assert.Equal(t, float64(66), data["winning_threshold_percentage"])
+
+		data = indexedData(t, testVote())
+		assert.NotContains(t, data, "quorum_percentage")
+		assert.NotContains(t, data, "winning_threshold_percentage")
+	})
+
 	t.Run("deleted sends the bare UID and removes all access", func(t *testing.T) {
 		publisher, _, seen := newRecordingPublisher(t)
 

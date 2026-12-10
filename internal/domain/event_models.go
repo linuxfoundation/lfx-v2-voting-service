@@ -41,6 +41,11 @@ type PollDBRaw struct {
 	AllowAbstain                  bool                          `json:"allow_abstain"`
 	AllowVoteChange               *bool                         `json:"allow_vote_change"` // nil for legacy polls; resolve with itx.VoteChangeAllowed
 	CreatedBy                     itx.PollCreator               `json:"created_by"`        // tolerant: legacy string or malformed → empty
+	// QuorumPercentage and WinningThresholdPercentage are the Majority vote
+	// rules. ITX stores them for majority votes only. nil when absent, empty or
+	// malformed: a bad value is dropped rather than failing the whole record.
+	QuorumPercentage           *int `json:"quorum_percentage,omitempty"`
+	WinningThresholdPercentage *int `json:"winning_threshold_percentage,omitempty"`
 }
 
 // UnmarshalJSON implements custom unmarshaling to handle both string and int inputs for numeric fields.
@@ -72,6 +77,8 @@ func (p *PollDBRaw) UnmarshalJSON(data []byte) error {
 		AllowAbstain                  bool                          `json:"allow_abstain"`
 		AllowVoteChange               *bool                         `json:"allow_vote_change"`
 		CreatedBy                     itx.PollCreator               `json:"created_by"`
+		QuorumPercentage              interface{}                   `json:"quorum_percentage"`
+		WinningThresholdPercentage    interface{}                   `json:"winning_threshold_percentage"`
 	}{}
 
 	if err := json.Unmarshal(data, &tmp); err != nil {
@@ -162,6 +169,8 @@ func (p *PollDBRaw) UnmarshalJSON(data []byte) error {
 	p.AllowAbstain = tmp.AllowAbstain
 	p.AllowVoteChange = tmp.AllowVoteChange
 	p.CreatedBy = tmp.CreatedBy
+	p.QuorumPercentage = optionalPercentage(tmp.QuorumPercentage, "quorum_percentage")
+	p.WinningThresholdPercentage = optionalPercentage(tmp.WinningThresholdPercentage, "winning_threshold_percentage")
 
 	return nil
 }
@@ -339,6 +348,25 @@ func CoerceToInt(v interface{}, field string) (int, error) {
 	}
 }
 
+// optionalPercentage converts an optional percentage that Meltano may send as
+// a string. It returns nil when the value is absent, null or "", and also when
+// CoerceToInt rejects it: a malformed rule value drops only that field, the same
+// tolerance created_by gets, so it cannot stop the whole vote from indexing.
+// A stored 0 is kept as 0.
+func optionalPercentage(v interface{}, field string) *int {
+	if v == nil {
+		return nil
+	}
+	if s, ok := v.(string); ok && s == "" {
+		return nil
+	}
+	n, err := CoerceToInt(v, field)
+	if err != nil {
+		return nil
+	}
+	return &n
+}
+
 // CoerceToFloat64 converts string, float64, or int interface values to float64, matching
 // the pattern used by CoerceToInt for fields that Meltano may send as strings.
 func CoerceToFloat64(v interface{}, field string) (float64, error) {
@@ -470,8 +498,10 @@ type VoteData struct {
 	PseudoAnonymity               bool                          `json:"pseudo_anonymity"`
 	NumWinners                    int                           `json:"num_winners"` // Int in v2
 	AllowAbstain                  bool                          `json:"allow_abstain"`
-	AllowVoteChange               bool                          `json:"allow_vote_change"`    // resolved: legacy polls without the setting index as true
-	CreatedBy                     *itx.PollCreator              `json:"created_by,omitempty"` // username + name only; nil when no creator is recorded
+	AllowVoteChange               bool                          `json:"allow_vote_change"`                      // resolved: legacy polls without the setting index as true
+	CreatedBy                     *itx.PollCreator              `json:"created_by,omitempty"`                   // username + name only; nil when no creator is recorded
+	QuorumPercentage              *int                          `json:"quorum_percentage,omitempty"`            // majority only; omitted when ITX stores none
+	WinningThresholdPercentage    *int                          `json:"winning_threshold_percentage,omitempty"` // majority only; omitted when ITX stores none
 }
 
 // VoteResponseData represents v2 vote response data after transformation

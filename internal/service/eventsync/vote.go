@@ -67,6 +67,8 @@ func convertMapToVoteData(
 		AllowAbstain:                  pollDB.AllowAbstain,
 		AllowVoteChange:               itx.VoteChangeAllowed(pollDB.AllowVoteChange),
 		CreatedBy:                     itx.NormalizePollCreator(pollDB.CreatedBy),
+		QuorumPercentage:              pollDB.QuorumPercentage,
+		WinningThresholdPercentage:    pollDB.WinningThresholdPercentage,
 	}
 
 	// Map v1 project ID (SFID) to v2 project UID
