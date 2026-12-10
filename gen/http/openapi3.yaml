@@ -869,7 +869,7 @@ paths:
                             end_time: "2026-02-15T23:59:59Z"
                             end_time_timezone: America/New_York
                             name: Q1 2026 Technical Steering Committee Election
-                            num_winners: 5
+                            num_winners: 29
                             poll_comment_prompts:
                                 - prompt: Please provide any additional feedback
                                 - prompt: Please provide any additional feedback
@@ -1308,7 +1308,7 @@ paths:
             tags:
                 - vote
             summary: update_vote vote
-            description: 'Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when status is ''disabled''. Send the ETag returned by GET /votes/{uid} as If-Match to reject the update with 412 if the vote changed since it was read; without If-Match the update is applied unconditionally. Update semantics (PUT, PATCH, ETag): this is a full replacement at the V2 boundary, with documented exceptions for optional fields that are omitted. The service builds a complete ITX update from the payload, so uid, name, description, end_time, end_time_timezone and poll_questions are required and the question list is replaced as sent; project_uid is also needed in practice (an empty value is rejected with 400). pseudo_anonymity and allow_abstain are always sent, so an omitted value is sent as false rather than preserved. committee_uid is always sent: when omitted or empty ITX receives an empty committee_id. committee_uids, committee_filters and poll_comment_prompts are left out of the ITX request when omitted or empty. Omitted optional fields, as ITX applies them: quorum_percentage and winning_threshold_percentage are cleared (ITX keeps them only for a majority vote, so resend both on every majority update); poll_type is preserved, and an explicit value replaces it (an explicitly empty or unknown poll_type is rejected with 400); allow_vote_change is preserved, and an explicit true or false replaces it; num_winners is preserved when the stored type is meek_stv, and an explicit value (2 to 10) replaces it, while a change from another type to meek_stv with no count uses two winners and a non-meek_stv type does not retain a previous count. These ITX-side rules are documented in the service''s contract notes and cannot be confirmed from this service, which only omits the field; ITX owns the effect on the stored record for any field not listed here. If-Match is optional and is forwarded verbatim to ITX, which does the comparison: a stale value returns 412, a malformed value returns whatever ITX answers (400 when ITX reports a validation error), and a missing value returns no error (the update is applied unconditionally; this endpoint never returns 428). See https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md'
+            description: 'Update vote (proxies to ITX PUT /voting/poll/{poll_id}). Only allowed when status is ''disabled''. Send the ETag returned by GET /votes/{uid} as If-Match to reject the update with 412 if the vote changed since it was read; without If-Match the update is applied unconditionally. Update semantics (PUT, PATCH, ETag): this is a full replacement at the V2 boundary, with documented exceptions for optional fields that are omitted. The service builds a complete ITX update from the payload, so uid, name, description, end_time, end_time_timezone and poll_questions are required and the question list is replaced as sent; project_uid is also needed in practice (an empty value is rejected with 400). pseudo_anonymity and allow_abstain are always sent, so an omitted value is sent as false rather than preserved. committee_uid is always sent: when omitted or empty ITX receives an empty committee_id. committee_uids, committee_filters and poll_comment_prompts are left out of the ITX request when omitted or empty. Omitted optional fields, as ITX applies them: quorum_percentage and winning_threshold_percentage are cleared (ITX keeps them only for a majority vote, so resend both on every majority update); poll_type is preserved, and an explicit value replaces it (an explicitly empty or unknown poll_type is rejected with 400); allow_vote_change is preserved, and an explicit true or false replaces it; num_winners is preserved when the stored type is meek_stv, and an explicit value (2 to 50) replaces it, while a change from another type to meek_stv with no count uses two winners and a non-meek_stv type does not retain a previous count. These ITX-side rules are documented in the service''s contract notes and cannot be confirmed from this service, which only omits the field; ITX owns the effect on the stored record for any field not listed here. If-Match is optional and is forwarded verbatim to ITX, which does the comparison: a stale value returns 412, a malformed value returns whatever ITX answers (400 when ITX reports a validation error), and a missing value returns no error (the update is applied unconditionally; this endpoint never returns 428). See https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md'
             operationId: vote#update_vote
             parameters:
                 - name: uid
@@ -3313,7 +3313,7 @@ components:
                     example: 2
                     format: int64
                     minimum: 2
-                    maximum: 10
+                    maximum: 50
                 poll_comment_prompts:
                     type: array
                     items:
@@ -3397,7 +3397,7 @@ components:
                 end_time: "2026-02-15T23:59:59Z"
                 end_time_timezone: America/New_York
                 name: Q1 2026 Technical Steering Committee Election
-                num_winners: 6
+                num_winners: 46
                 poll_comment_prompts:
                     - prompt: Please provide any additional feedback
                     - prompt: Please provide any additional feedback
@@ -5029,7 +5029,7 @@ components:
                     example: 8
                     format: int64
                     minimum: 2
-                    maximum: 10
+                    maximum: 50
                 poll_comment_prompts:
                     type: array
                     items:
@@ -5132,7 +5132,7 @@ components:
                 end_time: "2026-02-15T23:59:59Z"
                 end_time_timezone: America/New_York
                 name: Q1 2026 Technical Steering Committee Election
-                num_winners: 4
+                num_winners: 36
                 poll_comment_prompts:
                     - prompt: Please provide any additional feedback
                     - prompt: Please provide any additional feedback

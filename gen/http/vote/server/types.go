@@ -4008,8 +4008,8 @@ func ValidateCreateVoteRequestBody(body *CreateVoteRequestBody) (err error) {
 		}
 	}
 	if body.NumWinners != nil {
-		if *body.NumWinners > 10 {
-			err = goa.MergeErrors(err, goa.InvalidRangeError("body.num_winners", *body.NumWinners, 10, false))
+		if *body.NumWinners > 50 {
+			err = goa.MergeErrors(err, goa.InvalidRangeError("body.num_winners", *body.NumWinners, 50, false))
 		}
 	}
 	if body.QuorumPercentage != nil {
@@ -4104,8 +4104,8 @@ func ValidateUpdateVoteRequestBody(body *UpdateVoteRequestBody) (err error) {
 		}
 	}
 	if body.NumWinners != nil {
-		if *body.NumWinners > 10 {
-			err = goa.MergeErrors(err, goa.InvalidRangeError("body.num_winners", *body.NumWinners, 10, false))
+		if *body.NumWinners > 50 {
+			err = goa.MergeErrors(err, goa.InvalidRangeError("body.num_winners", *body.NumWinners, 50, false))
 		}
 	}
 	if body.QuorumPercentage != nil {

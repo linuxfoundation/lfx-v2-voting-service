@@ -146,7 +146,7 @@ var _ = Service("vote", func() {
 			"(ITX keeps them only for a majority vote, so resend both on every majority update); poll_type is preserved, and an " +
 			"explicit value replaces it (an explicitly empty or unknown poll_type is rejected with 400); allow_vote_change is " +
 			"preserved, and an explicit true or false replaces it; num_winners is preserved when the stored type is meek_stv, " +
-			"and an explicit value (2 to 10) replaces it, while a change from another type to meek_stv with no count uses two " +
+			"and an explicit value (2 to 50) replaces it, while a change from another type to meek_stv with no count uses two " +
 			"winners and a non-meek_stv type does not retain a previous count. These ITX-side rules are documented in the " +
 			"service's contract notes and cannot be confirmed from this service, which only omits the field; ITX owns the " +
 			"effect on the stored record for any field not listed here. " +

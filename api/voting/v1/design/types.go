@@ -177,7 +177,7 @@ func PollTypeAttribute(withDefault bool) {
 func NumWinnersAttribute() {
 	Attribute("num_winners", Int, "Number of winners. Sent upstream only when explicitly provided; meek_stv creates default to 2 when omitted. Updates leave omitted counts for ITX to resolve.", func() {
 		Minimum(2)
-		Maximum(10)
+		Maximum(50)
 	})
 }
 
