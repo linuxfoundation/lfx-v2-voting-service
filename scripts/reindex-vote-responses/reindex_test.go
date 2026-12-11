@@ -21,6 +21,7 @@ import (
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/vmihailenco/msgpack/v5"
 )
 
 type fixture struct {
@@ -820,6 +821,68 @@ func TestReindex_VotesReplaysMappedVotesWithTheirOwnBytes(t *testing.T) {
 	mu.Lock()
 	defer mu.Unlock()
 	assert.Equal(t, []string{"$KV.v1-objects.itx-poll.v-ok"}, seen)
+}
+
+// Vote replay must accept only records the live PollDBRaw decoder can process.
+func TestReindex_VotesValidatesRecordsBeforeReplay(t *testing.T) {
+	for encoding, marshal := range map[string]func(any) ([]byte, error){
+		"json": json.Marshal, "msgpack": msgpack.Marshal,
+	} {
+		for _, apply := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/apply=%t", encoding, apply), func(t *testing.T) {
+				f := newFixture(t)
+				records := []map[string]any{
+					{"num_winners": "bad"},
+					{"num_response_received": "bad"},
+					{"total_voting_request_invitations": "bad"},
+					{"name": []string{"invalid"}},
+					// Optional malformed rules remain tolerated by the live handler.
+					{"num_winners": "1", "quorum_percentage": "bad", "winning_threshold_percentage": "bad"},
+				}
+				var hits []map[string]any
+				var before []jetstream.KeyValueEntry
+				for i, rec := range records {
+					id := fmt.Sprintf("v-%d", i)
+					rec["poll_id"], rec["poll_type"] = id, "majority"
+					value, err := marshal(rec)
+					require.NoError(t, err)
+					_, err = f.objectsKV.Put(context.Background(), "itx-poll."+id, value)
+					require.NoError(t, err)
+					f.mapVote(t, id, "1")
+					entry, err := f.objectsKV.Get(context.Background(), "itx-poll."+id)
+					require.NoError(t, err)
+					before = append(before, entry)
+					hits = append(hits, osVoteHit(id))
+				}
+				stub := newOpenSearchStub(t, -1, nil, hits)
+				var keys []string
+				res, err := reindex(context.Background(), f.js,
+					options{OpenSearchURL: stub.URL, Votes: true, PollType: "majority", Apply: apply, RatePerSecond: 1000, OnEligible: collect(&keys)}, slog.Default())
+				require.NoError(t, err)
+				assert.Equal(t, []string{"itx-poll.v-4"}, keys)
+				assert.Equal(t, len(records), res.Scanned)
+				assert.Equal(t, 4, res.Undecodable)
+				assert.Equal(t, 1, res.Eligible)
+				assert.Zero(t, res.Failed)
+				assert.Zero(t, res.Conflicts)
+				if apply {
+					assert.Equal(t, 1, res.Replayed)
+				} else {
+					assert.Zero(t, res.Replayed)
+				}
+				for i, entry := range before {
+					after, err := f.objectsKV.Get(context.Background(), entry.Key())
+					require.NoError(t, err)
+					assert.Equal(t, entry.Value(), after.Value(), "original bytes must be preserved")
+					if apply && i == 4 {
+						assert.Greater(t, after.Revision(), entry.Revision())
+					} else {
+						assert.Equal(t, entry.Revision(), after.Revision(), "skipped or dry-run records must be untouched")
+					}
+				}
+			})
+		}
+	}
 }
 
 // -poll-type matches the record's poll_type, which is what the handler will index.

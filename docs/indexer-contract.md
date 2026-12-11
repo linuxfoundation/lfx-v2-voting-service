@@ -134,7 +134,7 @@ The vote handler treats a tombstoned vote mapping as an update, so the vote mode
 - soft-deleted records (`_sdc_deleted_at` set), counted as `skipped, soft-deleted`;
 - votes with no `vote.{id}` mapping in `v1-mappings` (never processed), counted as `skipped, never processed`;
 - votes whose mapping is tombstoned (deleted), counted as `skipped, tombstoned mapping`;
-- indexed votes with no `itx-poll` record, and records it cannot decode.
+- indexed votes with no `itx-poll` record, and records that fail JSON/msgpack decoding or the live handler's `PollDBRaw` validation. Validation failures are counted as `undecodable`, not eligible or replayed; malformed optional quorum and winning-threshold rules remain tolerated, matching the live handler.
 
 `-poll-type <type>` replays only votes whose `itx-poll` record has that `poll_type`. It matches the record, which is what the handler indexes, not the indexed document. Other votes are counted as `skipped, other poll type`. `-vote-uid <uid>` limits the run to one vote. `-pseudo-anonymous-only` and `-skip-reindexed` apply to vote responses only and are rejected with `-votes`; `-poll-type` is rejected without it.
 

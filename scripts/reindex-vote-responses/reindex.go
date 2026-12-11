@@ -363,6 +363,15 @@ func (r *runner) processVote(ctx context.Context, hit openSearchHit) error {
 	}
 
 	data, err := decodeMap(entry.Value())
+	if err == nil {
+		// Match the live vote handler's map-to-PollDBRaw validation before replaying.
+		var raw []byte
+		raw, err = json.Marshal(data)
+		if err == nil {
+			var poll domain.PollDBRaw
+			err = json.Unmarshal(raw, &poll)
+		}
+	}
 	if err != nil {
 		r.logger.WarnContext(ctx, "skipping undecodable vote record", "key", key, "err", err)
 		r.res.Undecodable++
