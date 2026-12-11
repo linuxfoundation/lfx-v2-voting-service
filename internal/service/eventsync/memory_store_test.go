@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/domain"
 	"github.com/stretchr/testify/assert"
@@ -22,10 +23,13 @@ type memoryStore struct {
 	states map[string]domain.MappingState
 	// PutErr, when set, is returned by MarkSynced and MarkTombstoned.
 	PutErr error
+	// waits holds parent-wait elapsed times; WaitErr is returned by ParentWaitElapsed.
+	waits   map[string]time.Duration
+	WaitErr error
 }
 
 func newMemoryStore() *memoryStore {
-	return &memoryStore{states: map[string]domain.MappingState{}}
+	return &memoryStore{states: map[string]domain.MappingState{}, waits: map[string]time.Duration{}}
 }
 
 func memoryKey(kind domain.MappingKind, uid string) string {
@@ -61,6 +65,40 @@ func (s *memoryStore) set(kind domain.MappingKind, uid string, state domain.Mapp
 	defer s.mu.Unlock()
 	s.states[memoryKey(kind, uid)] = state
 	return nil
+}
+
+// ParentWaitElapsed records a zero first-missing time on first use, like the Postgres store.
+func (s *memoryStore) ParentWaitElapsed(_ context.Context, kind domain.MappingKind, uid string) (time.Duration, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.WaitErr != nil {
+		return 0, s.WaitErr
+	}
+	key := memoryKey(kind, uid)
+	d := s.waits[key]
+	s.waits[key] = d
+	return d, nil
+}
+
+func (s *memoryStore) ClearParentWait(_ context.Context, kind domain.MappingKind, uid string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.waits, memoryKey(kind, uid))
+	return nil
+}
+
+// SeedWait sets how long a child has been waiting for its parent.
+func (s *memoryStore) SeedWait(kind domain.MappingKind, uid string, d time.Duration) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.waits[memoryKey(kind, uid)] = d
+}
+
+func (s *memoryStore) hasWait(kind domain.MappingKind, uid string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, ok := s.waits[memoryKey(kind, uid)]
+	return ok
 }
 
 func TestMemoryStore(t *testing.T) {

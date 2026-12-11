@@ -97,11 +97,17 @@ func voteResultResource() *resource[domain.PollResultData] {
 		prepare: func(ctx context.Context, s *Syncer, logger *slog.Logger, r *domain.PollResultData) *Outcome {
 			// Parent dependency guard: wait for the parent vote to be indexed first.
 			// A tombstoned parent means the vote was deleted; treat it as unavailable.
-			if s.deps.Mappings.State(ctx, domain.MappingKindVote, r.PollID) != domain.MappingSynced {
-				logger.InfoContext(ctx, "parent vote not found or deleted, will retry vote result sync")
+			switch s.deps.Mappings.State(ctx, domain.MappingKindVote, r.PollID) {
+			case domain.MappingSynced:
+				s.parentFound(ctx, logger, domain.MappingKindVoteResult, r.VoteUID)
+				return nil
+			case domain.MappingUnavailable:
+				logger.WarnContext(ctx, "failed to read parent vote state; retrying vote result sync")
 				return outcome(Retry)
+			default:
+				logger.InfoContext(ctx, "parent vote not found or deleted, will retry vote result sync")
+				return outcome(s.awaitParent(ctx, logger, domain.MappingKindVoteResult, r.VoteUID))
 			}
-			return nil
 		},
 		publish: func(ctx context.Context, pub domain.EventPublisher, action string, r *domain.PollResultData) error {
 			return pub.PublishVoteResultEvent(ctx, action, r)
