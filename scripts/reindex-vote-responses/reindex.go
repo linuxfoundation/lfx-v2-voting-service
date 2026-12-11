@@ -22,6 +22,7 @@ import (
 )
 
 const (
+	voteKeyPrefix                = "itx-poll."
 	voteResponseKeyPrefix        = "itx-poll-vote."
 	voteMappingKeyPrefix         = "vote."
 	voteResponseMappingKeyPrefix = "vote_response."
@@ -60,7 +61,8 @@ type options struct {
 	// Apply re-puts the records. When false (the default) nothing is written and the result
 	// reports what would be replayed.
 	Apply bool
-	// VoteUID restricts the run to the responses of a single vote (v2 UID, same as poll_id).
+	// VoteUID restricts the run to a single vote (v2 UID, same as poll_id): its responses, or with
+	// Votes the vote itself.
 	VoteUID string
 	// RatePerSecond caps how many records are re-put per second.
 	RatePerSecond int
@@ -74,6 +76,14 @@ type options struct {
 	// parent itx-poll record that is missing, undecodable or lacks pseudo_anonymity counts as
 	// pseudo-anonymous and is replayed.
 	PseudoAnonymousOnly bool
+	// Votes replays the itx-poll records of indexed vote documents instead of vote responses, so
+	// the live handler re-indexes each vote with its current fields. SkipReindexed and
+	// PseudoAnonymousOnly apply to responses only and cannot be combined with it.
+	Votes bool
+	// PollType, with Votes, replays only votes whose itx-poll record has this poll_type (for
+	// example "majority"). It matches the record, which is what the handler will index, rather
+	// than the indexed document, which can be stale.
+	PollType string
 	// OnEligible is called with the key of every record that is (or, in a dry run, would be)
 	// re-put, as it is found.
 	OnEligible func(key string)
@@ -81,25 +91,28 @@ type options struct {
 
 // result summarizes a run.
 type result struct {
-	Scanned          int // indexed vote_response documents read from OpenSearch
+	Scanned          int // indexed documents (vote_response, or vote with Votes) read from OpenSearch
 	SkippedNoID      int // indexed document without an object_id
 	Duplicates       int // object_id seen more than once in the index
 	SkippedOther     int // outside the VoteUID filter
 	SkippedReindexed int // already on the new access check (SkipReindexed)
-	NotFound         int // indexed, but no itx-poll-vote record in v1-objects
+	NotFound         int // indexed, but no itx-poll-vote (or itx-poll) record in v1-objects
 	Undecodable      int // record present but not decodable
 	SkippedDeleted   int // soft-deleted records (a replay would re-run the delete path)
 	SkippedNoMap     int // never processed by the consumer: a replay would be a first create, not a reindex
-	SkippedTomb      int // response mapping tombstoned (already deleted)
+	SkippedTomb      int // own mapping (response, or vote with Votes) tombstoned (already deleted)
 	SkippedNoParent  int // parent vote missing or tombstoned in v1-mappings
 	SkippedNamed     int // parent vote is not pseudo-anonymous (PseudoAnonymousOnly)
+	SkippedPollType  int // vote record has another poll_type (PollType)
 	Eligible         int // records that will be / were re-put
 	Replayed         int // re-put succeeded
 	Conflicts        int // record changed since it was read; the newer write already triggered the consumer
 	Failed           int // re-put failed
 }
 
-// reindex reindexes vote responses. It scrolls OpenSearch for the indexed `vote_response`
+// reindex reindexes vote responses or, with opts.Votes, votes.
+//
+// In the default mode it scrolls OpenSearch for the indexed `vote_response`
 // documents, then re-puts each one's `itx-poll-vote.{object_id}` record in the v1-objects bucket
 // with its existing bytes. The put lands as a new revision on the `$KV.v1-objects.itx-poll-vote.>`
 // subject the voting consumer already watches, so each record goes through the live handler: the
@@ -118,6 +131,12 @@ type result struct {
 // mapping), so the handler treats them as updates and the LFID invite path, which fires only on a
 // first create, does not run.
 //
+// With opts.Votes it scrolls the indexed `vote` documents instead and re-puts each one's
+// `itx-poll.{object_id}` record the same way, so the handler re-indexes the vote with every field
+// it currently maps. It replays only votes with a vote mapping that is not tombstoned, and skips
+// soft-deleted records: the vote handler treats a tombstoned mapping as an update, so replaying a
+// deleted vote would bring it back into the index.
+//
 // A read that fails for any reason other than "not found" aborts the run with an error, so an
 // operator never mistakes a partial run for a complete one.
 func reindex(ctx context.Context, js jetstream.JetStream, opts options, logger *slog.Logger) (*result, error) {
@@ -125,6 +144,19 @@ func reindex(ctx context.Context, js jetstream.JetStream, opts options, logger *
 	// leave the remediation pass incomplete while reporting success.
 	if opts.PseudoAnonymousOnly && opts.SkipReindexed {
 		return nil, errors.New("-pseudo-anonymous-only cannot be combined with -skip-reindexed: documents already on vote_response#auditor still hold ballot data")
+	}
+	if opts.Votes && opts.PseudoAnonymousOnly {
+		return nil, errors.New("-pseudo-anonymous-only applies to vote responses and cannot be combined with -votes")
+	}
+	if opts.Votes && opts.SkipReindexed {
+		return nil, errors.New("-skip-reindexed applies to vote responses and cannot be combined with -votes")
+	}
+	if opts.PollType != "" && !opts.Votes {
+		return nil, errors.New("-poll-type requires -votes")
+	}
+	objectType := "vote_response"
+	if opts.Votes {
+		objectType = "vote"
 	}
 	if opts.RatePerSecond <= 0 {
 		opts.RatePerSecond = defaultRatePerSecond
@@ -162,7 +194,7 @@ func reindex(ctx context.Context, js jetstream.JetStream, opts options, logger *
 	}
 
 	keepAlive := scrollKeepAlive(opts.RatePerSecond)
-	scrollID, page, err := openScroll(ctx, client, opts.OpenSearchURL, keepAlive)
+	scrollID, page, err := openScroll(ctx, client, opts.OpenSearchURL, objectType, keepAlive)
 	if err != nil {
 		return res, fmt.Errorf("open OpenSearch scroll: %w", err)
 	}
@@ -181,7 +213,7 @@ func reindex(ctx context.Context, js jetstream.JetStream, opts options, logger *
 				return res, err
 			}
 		}
-		logger.InfoContext(ctx, "scanned indexed vote responses", "scanned", res.Scanned, "eligible", res.Eligible)
+		logger.InfoContext(ctx, "scanned indexed documents", "object_type", objectType, "scanned", res.Scanned, "eligible", res.Eligible)
 
 		nextHits, nextID, err := nextScrollPage(ctx, client, opts.OpenSearchURL, lastScrollID, keepAlive)
 		if err != nil {
@@ -210,6 +242,9 @@ type runner struct {
 // process handles one indexed document: it applies every skip rule and, for an eligible record,
 // re-puts it (when applying). It returns an error only for a failure that makes the run incomplete.
 func (r *runner) process(ctx context.Context, hit openSearchHit) error {
+	if r.opts.Votes {
+		return r.processVote(ctx, hit)
+	}
 	r.res.Scanned++
 	id := hit.Source.ObjectID
 	if id == "" {
@@ -293,6 +328,87 @@ func (r *runner) process(ctx context.Context, hit openSearchHit) error {
 		}
 	}
 
+	return r.replay(ctx, key, entry)
+}
+
+// processVote handles one indexed vote document (Votes mode): it applies the vote skip rules and,
+// for an eligible itx-poll record, re-puts it (when applying). It returns an error only for a
+// failure that makes the run incomplete.
+func (r *runner) processVote(ctx context.Context, hit openSearchHit) error {
+	r.res.Scanned++
+	id := hit.Source.ObjectID
+	if id == "" {
+		r.res.SkippedNoID++
+		return nil
+	}
+	if r.seen[id] {
+		r.res.Duplicates++
+		return nil
+	}
+	r.seen[id] = true
+
+	if r.opts.VoteUID != "" && id != r.opts.VoteUID {
+		r.res.SkippedOther++
+		return nil
+	}
+
+	key := voteKeyPrefix + id
+	entry, found, err := getEntry(ctx, r.objectsKV, key, r.logger)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", key, err)
+	}
+	if !found {
+		r.res.NotFound++
+		return nil
+	}
+
+	data, err := decodeMap(entry.Value())
+	if err == nil {
+		// Match the live vote handler's map-to-PollDBRaw validation before replaying.
+		var raw []byte
+		raw, err = json.Marshal(data)
+		if err == nil {
+			var poll domain.PollDBRaw
+			err = json.Unmarshal(raw, &poll)
+		}
+	}
+	if err != nil {
+		r.logger.WarnContext(ctx, "skipping undecodable vote record", "key", key, "err", err)
+		r.res.Undecodable++
+		return nil
+	}
+	if isSoftDeleted(data) {
+		r.res.SkippedDeleted++
+		return nil
+	}
+	if r.opts.PollType != "" {
+		if pollType, _ := data["poll_type"].(string); pollType != r.opts.PollType {
+			r.res.SkippedPollType++
+			return nil
+		}
+	}
+
+	// The vote handler counts a tombstoned mapping as an update, so only a live mapping proves
+	// the replay is a reindex rather than a resurrection or a first create.
+	mapping, found, err := getEntry(ctx, r.mappingsKV, voteMappingKeyPrefix+id, r.logger)
+	if err != nil {
+		return fmt.Errorf("read mapping %s%s: %w", voteMappingKeyPrefix, id, err)
+	}
+	if !found {
+		r.res.SkippedNoMap++
+		return nil
+	}
+	if isTombstoned(mapping) {
+		r.res.SkippedTomb++
+		return nil
+	}
+
+	return r.replay(ctx, key, entry)
+}
+
+// replay counts an eligible record and, when applying, re-puts it at the configured rate. A
+// failed or conflicting write is counted, not returned, so the run continues.
+func (r *runner) replay(ctx context.Context, key string, entry jetstream.KeyValueEntry) error {
 	r.res.Eligible++
 	if r.opts.OnEligible != nil {
 		r.opts.OnEligible(key)
@@ -346,7 +462,7 @@ func (r *runner) parentPseudoAnonymous(ctx context.Context, pollID string) (bool
 	if pseudo, cached := r.pseudoOK[pollID]; cached {
 		return pseudo, nil
 	}
-	key := "itx-poll." + pollID
+	key := voteKeyPrefix + pollID
 	entry, found, err := getEntry(ctx, r.objectsKV, key, r.logger)
 	if err != nil {
 		return false, fmt.Errorf("read %s: %w", key, err)
@@ -415,8 +531,6 @@ func decodeRecord(value []byte) (record, error) {
 	if err != nil {
 		return record{}, err
 	}
-	deletedAt, hasDeleted := v1Data["_sdc_deleted_at"]
-
 	raw, err := json.Marshal(v1Data)
 	if err != nil {
 		return record{}, err
@@ -427,8 +541,14 @@ func decodeRecord(value []byte) (record, error) {
 	}
 	return record{
 		pollID:      rec.PollID,
-		softDeleted: hasDeleted && deletedAt != nil && deletedAt != "",
+		softDeleted: isSoftDeleted(v1Data),
 	}, nil
+}
+
+// isSoftDeleted reports whether a decoded v1 record carries the Meltano soft-delete marker.
+func isSoftDeleted(v1Data map[string]any) bool {
+	deletedAt, hasDeleted := v1Data["_sdc_deleted_at"]
+	return hasDeleted && deletedAt != nil && deletedAt != ""
 }
 
 // decodeMap decodes a KV value as JSON, then msgpack, like the live consumer.
@@ -443,7 +563,7 @@ func decodeMap(value []byte) (map[string]any, error) {
 	return v1Data, nil
 }
 
-// openSearchSource is the part of an indexed vote_response document the reindex reads.
+// openSearchSource is the part of an indexed vote_response or vote document the reindex reads.
 type openSearchSource struct {
 	ObjectID         string `json:"object_id"`
 	AccessCheckQuery string `json:"access_check_query"`
@@ -477,10 +597,10 @@ type openSearchScrollResponse struct {
 	} `json:"hits"`
 }
 
-// openScroll opens a scroll over every indexed vote_response document.
-func openScroll(ctx context.Context, client *http.Client, osURL, keepAlive string) (string, []openSearchHit, error) {
+// openScroll opens a scroll over every indexed document of objectType (vote_response or vote).
+func openScroll(ctx context.Context, client *http.Client, osURL, objectType, keepAlive string) (string, []openSearchHit, error) {
 	body, err := json.Marshal(map[string]any{
-		"query":   map[string]any{"term": map[string]any{"object_type": "vote_response"}},
+		"query":   map[string]any{"term": map[string]any{"object_type": objectType}},
 		"_source": []string{"object_id", "access_check_query", "data.vote_uid", "data.poll_id"},
 		"size":    openSearchPageSize,
 	})

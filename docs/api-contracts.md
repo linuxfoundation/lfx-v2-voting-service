@@ -316,7 +316,7 @@ Authorization: Bearer <heimdall-jwt-token>
 }
 ```
 
-`quorum_percentage` and `winning_threshold_percentage` are read-only on the response and pass through exactly as ITX stores them for a `majority` vote; the proxy applies no defaults. Both are omitted when none is stored, so a Majority vote without rules and every other poll type read as before. Create, update, extend and end responses carry the same fields.
+`quorum_percentage` and `winning_threshold_percentage` are read-only on the response and pass through exactly as ITX stores them for a `majority` vote; the proxy applies no defaults. Both are omitted when none is stored, so a Majority vote without rules and every other poll type read as before. Create, update, extend and end responses carry the same fields. Both are also indexed on the `vote` search document under the same keys and omitted there when not stored (see `indexer-contract.md` § Vote (Poll)).
 
 **Creator:** `created_by` identifies who created the vote, as the creator's LFID `username` and display `name` only; the proxy never returns the creator's email, id or profile picture. It is omitted when no creator is recorded, including legacy polls whose creator ITX stored as a bare string or a machine client (`<id>@clients`). A creator with a name but no username is returned with `name` only. Every endpoint that returns the vote (create, get, update, extend and end) carries it; the vote-link ballot does not.
 
@@ -631,7 +631,7 @@ x-scope: manage:voting
 | `committee_id` | `committee_uid` | UUID |
 | `choices[]` | `poll_questions[].choices[]` | Expanded to objects with `choice_id` and `choice_text` |
 | `allow_vote_change` | `allow_vote_change` | Always a boolean on vote, ballot and vote-link reads; absent upstream (legacy) → `true` |
-| `quorum_percentage`, `winning_threshold_percentage` | `quorum_percentage`, `winning_threshold_percentage` | Majority votes only; passed through as stored on vote reads and on create, update, extend and end responses; omitted when ITX stores none |
+| `quorum_percentage`, `winning_threshold_percentage` | `quorum_percentage`, `winning_threshold_percentage` | Majority votes only; passed through as stored on vote reads and on create, update, extend and end responses; omitted when ITX stores none; indexed on vote documents |
 | `created_by` | `created_by` | Vote reads only. `username` and `name` only (`id`, `email`, `profile_picture` dropped); omitted when not recorded, a legacy bare string, or a machine client (`<id>@clients`) |
 | `can_change_vote` | `can_change_vote` (ballot reads), `ballot.can_change_vote` (vote-link ballot) | Passed through; omitted when ITX omits it, never computed by the proxy |
 | `num_response_received`, `total_voting_request_invitations` (poll) | `would_end_vote` (ballot reads), `ballot.would_end_vote` (vote-link ballot) | Computed by the proxy; counts never returned on vote links |

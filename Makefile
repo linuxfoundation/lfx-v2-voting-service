@@ -30,7 +30,7 @@ help:
 	@echo "Core workflow:"
 	@echo "  generate       - Regenerate API code from Goa design files (alias: apigen)"
 	@echo "  build          - Build binary to bin/voting-api"
-	@echo "  build-reindex  - Build bin/reindex-vote-responses (reindex vote responses)"
+	@echo "  build-reindex  - Build bin/reindex-vote-responses (reindex votes and vote responses)"
 	@echo "  run            - Build and run the service (requires env vars)"
 	@echo "  debug          - Build and run with LOG_LEVEL=debug"
 	@echo ""

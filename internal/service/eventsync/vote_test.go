@@ -104,6 +104,31 @@ func TestSync_VoteUpdate(t *testing.T) {
 		assert.Equal(t, "updated", h.pub.publishedVoteActions[0])
 	})
 
+	t.Run("an update carries changed majority rules", func(t *testing.T) {
+		h := newHarness(t)
+		h.store.Seed(domain.MappingKindVote, "poll-123", domain.MappingSynced)
+
+		data := votePayload("poll-123")
+		data["poll_type"] = "majority"
+		data["quorum_percentage"] = 60
+		data["winning_threshold_percentage"] = "70"
+		assert.Equal(t, Ack, h.sync(putJSON(t, key, data)))
+		require.Len(t, h.pub.publishedVotes, 1)
+		assert.Equal(t, "updated", h.pub.publishedVoteActions[0])
+		wire := marshalVoteData(t, h.pub.publishedVotes[0])
+		assert.Equal(t, float64(60), wire["quorum_percentage"])
+		assert.Equal(t, float64(70), wire["winning_threshold_percentage"])
+
+		delete(data, "quorum_percentage")
+		delete(data, "winning_threshold_percentage")
+		assert.Equal(t, Ack, h.sync(putJSON(t, key, data)))
+		require.Len(t, h.pub.publishedVotes, 2)
+		assert.Equal(t, "updated", h.pub.publishedVoteActions[1])
+		wire = marshalVoteData(t, h.pub.publishedVotes[1])
+		assert.NotContains(t, wire, "quorum_percentage", "a cleared rule is omitted, so the indexer's full-document write drops it")
+		assert.NotContains(t, wire, "winning_threshold_percentage", "a cleared rule is omitted, so the indexer's full-document write drops it")
+	})
+
 	// Policy divergence: unlike vote results, a vote whose own mapping is tombstoned
 	// (deleted, then re-sent) is still reported as an update, not a create.
 	t.Run("policy: a tombstoned own mapping counts as an update", func(t *testing.T) {
@@ -392,6 +417,47 @@ func TestConvertMapToVoteData(t *testing.T) {
 				}
 				assert.Equal(t, tt.wantWire, wire["created_by"],
 					"only non-empty username and name are indexed")
+			})
+		}
+	})
+
+	t.Run("maps majority rules, omitting absent values from the wire", func(t *testing.T) {
+		intPtr := func(n int) *int { return &n }
+		tests := []struct {
+			name          string
+			rules         map[string]interface{}
+			wantQuorum    *int
+			wantThreshold *int
+		}{
+			{name: "both set as numbers", rules: map[string]interface{}{"quorum_percentage": 50, "winning_threshold_percentage": 66}, wantQuorum: intPtr(50), wantThreshold: intPtr(66)},
+			{name: "both set as strings", rules: map[string]interface{}{"quorum_percentage": "50", "winning_threshold_percentage": "66"}, wantQuorum: intPtr(50), wantThreshold: intPtr(66)},
+			{name: "quorum only", rules: map[string]interface{}{"quorum_percentage": 50}, wantQuorum: intPtr(50)},
+			{name: "threshold only", rules: map[string]interface{}{"winning_threshold_percentage": 66}, wantThreshold: intPtr(66)},
+			{name: "absent"},
+			{name: "null", rules: map[string]interface{}{"quorum_percentage": nil, "winning_threshold_percentage": nil}},
+			{name: "malformed", rules: map[string]interface{}{"quorum_percentage": "abc", "winning_threshold_percentage": true}},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				v1Data := votePayload("poll-rules")
+				v1Data["poll_type"] = "majority"
+				for k, v := range tt.rules {
+					v1Data[k] = v
+				}
+
+				result, err := convertMapToVoteData(context.Background(), v1Data, &mockIDMapper{}, slog.Default())
+				require.NoError(t, err, "a missing or malformed rule never fails conversion")
+				assert.Equal(t, tt.wantQuorum, result.QuorumPercentage)
+				assert.Equal(t, tt.wantThreshold, result.WinningThresholdPercentage)
+
+				wire := marshalVoteData(t, result)
+				for key, want := range map[string]*int{"quorum_percentage": tt.wantQuorum, "winning_threshold_percentage": tt.wantThreshold} {
+					if want == nil {
+						assert.NotContains(t, wire, key, "an absent rule is omitted from the indexer payload, not sent as 0 or null")
+						continue
+					}
+					assert.Equal(t, float64(*want), wire[key], "indexer contract: the rule marshals under exactly this key")
+				}
 			})
 		}
 	})

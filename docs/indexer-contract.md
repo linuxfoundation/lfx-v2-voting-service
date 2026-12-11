@@ -60,6 +60,8 @@ These fields are indexed and queryable via `filters` or `cel_filter` in the quer
 | `poll_type` | string | Poll type (`generic`, `condorcet_irv`, `instant_runoff_vote`, `meek_stv`, `majority`) |
 | `pseudo_anonymity` | bool | Whether responses are pseudo-anonymous |
 | `num_winners` | int | Number of winners — stored for `meek_stv` polls only; 0 for all other poll types |
+| `quorum_percentage` | int | Quorum percentage set for a `majority` vote, as ITX stores it. Absent when none is stored and for every other poll type (never `0` or `null` in place of a missing value). |
+| `winning_threshold_percentage` | int | Winning threshold percentage set for a `majority` vote, as ITX stores it. Absent when none is stored and for every other poll type (never `0` or `null` in place of a missing value). |
 | `allow_abstain` | bool | Whether abstaining is allowed |
 | `allow_vote_change` | bool | Whether voters may change a submitted ballot; legacy polls without the setting index as `true` |
 | `created_by` | object | Who created the vote: `username` (LFID username) and `name` (display name), each omitted when empty. Absent when no creator is recorded, including legacy polls whose creator is a bare string or a machine client (`<id>@clients`). The creator's email, id and profile picture are never indexed. Filter with `created_by.username:{username}`. |
@@ -94,7 +96,9 @@ Each element in `poll_comment_prompts` has:
 
 > Tags are only emitted when the corresponding value is non-empty; `created_by:` needs a creator username, so a name-only creator gets no tag.
 
-> **Creator on existing votes:** votes indexed before `created_by` was added gain the `created_by` field and tag only when their `itx-poll` KV record next changes. There is no replay or backfill, so creator filters do not match older votes until then.
+> **Creator on existing votes:** votes indexed before `created_by` was added gain the `created_by` field and tag only when their `itx-poll` KV record next changes or when they are replayed with the vote reindex (see [Reindexing votes](#reindexing-votes)). Until then, creator filters do not match them.
+
+> **Majority rules on existing votes:** votes indexed before `quorum_percentage` and `winning_threshold_percentage` were added gain them when their `itx-poll` KV record next changes, or when they are replayed with the vote reindex (see [Reindexing votes](#reindexing-votes)). A value that is missing or not a number in the record is left out; the rest of the vote still indexes.
 
 ### Access Control (IndexingConfig)
 
@@ -120,6 +124,30 @@ Each element in `poll_comment_prompts` has:
 | --- | --- |
 | `project:{project_uid}` | Only when `project_uid` is non-empty |
 | `committee:{committee_uid}` | Only when `committee_uid` is non-empty |
+
+#### Reindexing votes
+
+`scripts/reindex-vote-responses -votes` re-indexes existing votes, for example so votes indexed before a new field was added carry it. It scrolls OpenSearch for the indexed `vote` documents, then re-puts each one's `itx-poll.{object_id}` record in `v1-objects` with its existing bytes. The new revision goes through the live vote handler as an update: the indexer message with every field the handler currently maps, and the vote's `update_access` message (`fga-contract.md`). Like the response replay, the write is a compare-and-swap on the revision it read, so a record that changed upstream in the meantime is never overwritten and is counted as a conflict.
+
+The vote handler treats a tombstoned vote mapping as an update, so the vote mode only replays votes that are still live. It skips:
+
+- soft-deleted records (`_sdc_deleted_at` set), counted as `skipped, soft-deleted`;
+- votes with no `vote.{id}` mapping in `v1-mappings` (never processed), counted as `skipped, never processed`;
+- votes whose mapping is tombstoned (deleted), counted as `skipped, tombstoned mapping`;
+- indexed votes with no `itx-poll` record, and records that fail JSON/msgpack decoding or the live handler's `PollDBRaw` validation. Validation failures are counted as `undecodable`, not eligible or replayed; malformed optional quorum and winning-threshold rules remain tolerated, matching the live handler.
+
+`-poll-type <type>` replays only votes whose `itx-poll` record has that `poll_type`. It matches the record, which is what the handler indexes, not the indexed document. Other votes are counted as `skipped, other poll type`. `-vote-uid <uid>` limits the run to one vote. `-pseudo-anonymous-only` and `-skip-reindexed` apply to vote responses only and are rejected with `-votes`; `-poll-type` is rejected without it.
+
+To backfill the Majority rules, set up NATS and OpenSearch access as in [Reindexing vote responses](#reindexing-vote-responses), then:
+
+```bash
+make build-reindex
+bin/reindex-vote-responses -votes -poll-type majority -list      # dry run: print every itx-poll record it would replay
+bin/reindex-vote-responses -votes -vote-uid <uid> -apply         # one vote first; check data.quorum_percentage in OpenSearch or the query service
+bin/reindex-vote-responses -votes -poll-type majority -apply     # every Majority vote
+```
+
+Each replayed vote also sends an `update_access` message to fga-sync, so keep the default `-rate` or lower it on a busy cluster.
 
 ---
 

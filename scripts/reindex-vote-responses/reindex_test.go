@@ -21,6 +21,7 @@ import (
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/vmihailenco/msgpack/v5"
 )
 
 type fixture struct {
@@ -64,6 +65,14 @@ func (f *fixture) putResponse(t *testing.T, id string, rec map[string]any) {
 	data, err := json.Marshal(rec)
 	require.NoError(t, err)
 	_, err = f.objectsKV.Put(context.Background(), "itx-poll-vote."+id, data)
+	require.NoError(t, err)
+}
+
+func (f *fixture) putPoll(t *testing.T, pollID string, rec map[string]any) {
+	t.Helper()
+	data, err := json.Marshal(rec)
+	require.NoError(t, err)
+	_, err = f.objectsKV.Put(context.Background(), "itx-poll."+pollID, data)
 	require.NoError(t, err)
 }
 
@@ -120,6 +129,17 @@ func osHit(objectID, voteUID string) map[string]any {
 	}
 }
 
+// osVoteHit is an indexed vote document as the OpenSearch scroll returns it.
+func osVoteHit(objectID string) map[string]any {
+	return map[string]any{
+		"_id": "vote:" + objectID,
+		"_source": map[string]any{
+			"object_id": objectID,
+			"data":      map[string]any{"vote_uid": objectID, "poll_id": objectID},
+		},
+	}
+}
+
 // osHitChecked is osHit with the document's indexed access check.
 func osHitChecked(objectID, voteUID, check string) map[string]any {
 	h := osHit(objectID, voteUID)
@@ -133,6 +153,13 @@ type osStub struct {
 	mu           sync.Mutex
 	deleteScroll []string // scroll_id of each DELETE /_search/scroll
 	keepAlives   []string // the scroll keep-alive sent with the search and every scroll request
+	searches     []string // body of each POST /resources/_search
+}
+
+func (s *osStub) searchBodies() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.searches...)
 }
 
 func (s *osStub) scrollKeepAlives() []string {
@@ -179,6 +206,8 @@ func newOpenSearchStub(t *testing.T, failPageAt int, extra map[string]any, pages
 		defer stub.mu.Unlock()
 		switch {
 		case r.Method == http.MethodPost && r.URL.Path == "/resources/_search":
+			raw, _ := io.ReadAll(r.Body)
+			stub.searches = append(stub.searches, string(raw))
 			stub.keepAlives = append(stub.keepAlives, r.URL.Query().Get("scroll"))
 			respond(w)
 		case r.Method == http.MethodPost && r.URL.Path == "/_search/scroll":
@@ -588,15 +617,9 @@ func TestReindex_SkipReindexedSkipsOnlyDocumentsOnTheNewCheck(t *testing.T) {
 // missing the flag, or missing entirely, counts as pseudo-anonymous and is replayed.
 func TestReindex_PseudoAnonymousOnlySkipsNamedVotes(t *testing.T) {
 	f := newFixture(t)
-	putPoll := func(pollID string, rec map[string]any) {
-		data, err := json.Marshal(rec)
-		require.NoError(t, err)
-		_, err = f.objectsKV.Put(context.Background(), "itx-poll."+pollID, data)
-		require.NoError(t, err)
-	}
-	putPoll("vote-pseudo", map[string]any{"poll_id": "vote-pseudo", "pseudo_anonymity": true})
-	putPoll("vote-named", map[string]any{"poll_id": "vote-named", "pseudo_anonymity": false})
-	putPoll("vote-noflag", map[string]any{"poll_id": "vote-noflag"})
+	f.putPoll(t, "vote-pseudo", map[string]any{"poll_id": "vote-pseudo", "pseudo_anonymity": true})
+	f.putPoll(t, "vote-named", map[string]any{"poll_id": "vote-named", "pseudo_anonymity": false})
+	f.putPoll(t, "vote-noflag", map[string]any{"poll_id": "vote-noflag"})
 	// vote-norecord has no itx-poll record at all.
 
 	responses := map[string]string{
@@ -717,6 +740,289 @@ func TestReindex_NoncanonicalCopiesRespectModeAndVoteScope(t *testing.T) {
 			} else {
 				assert.Equal(t, 1, res.Eligible, "default replay retains its existing behavior")
 			}
+		})
+	}
+}
+
+// seedVotes writes one vote per shape the vote mode must handle and returns the indexed pages.
+// Only v-ok is eligible: the others are soft-deleted, deleted (tombstoned mapping), never
+// processed (no mapping), indexed without a record, or undecodable.
+func (f *fixture) seedVotes(t *testing.T) [][]map[string]any {
+	t.Helper()
+	f.putPoll(t, "v-ok", map[string]any{"poll_id": "v-ok", "poll_type": "majority", "quorum_percentage": "50", "winning_threshold_percentage": "66"})
+	f.mapVote(t, "v-ok", "1")
+	f.putPoll(t, "v-deleted", map[string]any{"poll_id": "v-deleted", "poll_type": "majority", "_sdc_deleted_at": "2026"})
+	f.mapVote(t, "v-deleted", "1")
+	f.putPoll(t, "v-tomb", map[string]any{"poll_id": "v-tomb", "poll_type": "majority"})
+	f.mapVote(t, "v-tomb", "!del")
+	f.putPoll(t, "v-unmapped", map[string]any{"poll_id": "v-unmapped", "poll_type": "majority"})
+	_, err := f.objectsKV.Put(context.Background(), "itx-poll.v-bad", []byte{0xc1}) // neither JSON nor msgpack
+	require.NoError(t, err)
+	f.mapVote(t, "v-bad", "1")
+
+	return [][]map[string]any{
+		{osVoteHit("v-ok"), osVoteHit("v-deleted"), osVoteHit("v-tomb")},
+		{osVoteHit("v-unmapped"), osVoteHit("v-missing"), osVoteHit("v-bad"), osVoteHit("v-ok"), osVoteHit("")},
+	}
+}
+
+// Votes mode replays an indexed vote's itx-poll record with its own bytes, so the live vote
+// handler re-indexes it as an update. It never revives a deleted vote or creates a new one.
+func TestReindex_VotesReplaysMappedVotesWithTheirOwnBytes(t *testing.T) {
+	f := newFixture(t)
+	pages := f.seedVotes(t)
+	before, err := f.objectsKV.Get(context.Background(), "itx-poll.v-ok")
+	require.NoError(t, err)
+	untouched := map[string]uint64{}
+	for _, id := range []string{"v-deleted", "v-tomb", "v-unmapped", "v-bad"} {
+		untouched[id] = f.revision(t, "itx-poll."+id)
+	}
+	stub := newOpenSearchStub(t, -1, nil, pages...)
+
+	var seen []string
+	var mu sync.Mutex
+	sub, err := f.conn.Subscribe("$KV.v1-objects.itx-poll.>", func(m *nats.Msg) {
+		mu.Lock()
+		seen = append(seen, m.Subject)
+		mu.Unlock()
+	})
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = sub.Unsubscribe() })
+	require.NoError(t, f.conn.Flush())
+
+	var keys []string
+	res, err := reindex(context.Background(), f.js,
+		options{OpenSearchURL: stub.URL, Votes: true, Apply: true, RatePerSecond: 1000, OnEligible: collect(&keys)}, slog.Default())
+	require.NoError(t, err)
+	time.Sleep(200 * time.Millisecond)
+
+	assert.Equal(t, []string{"itx-poll.v-ok"}, keys)
+	assert.Equal(t, 8, res.Scanned)
+	assert.Equal(t, 1, res.Duplicates)
+	assert.Equal(t, 1, res.SkippedNoID)
+	assert.Equal(t, 1, res.SkippedDeleted)
+	assert.Equal(t, 1, res.SkippedTomb)
+	assert.Equal(t, 1, res.SkippedNoMap)
+	assert.Equal(t, 1, res.NotFound)
+	assert.Equal(t, 1, res.Undecodable)
+	assert.Equal(t, 1, res.Eligible)
+	assert.Equal(t, 1, res.Replayed)
+	assert.Zero(t, res.Conflicts)
+	assert.Zero(t, res.Failed)
+
+	after, err := f.objectsKV.Get(context.Background(), "itx-poll.v-ok")
+	require.NoError(t, err)
+	assert.Greater(t, after.Revision(), before.Revision(), "a new revision triggers the consumer")
+	assert.Equal(t, before.Value(), after.Value(), "bytes must be unchanged")
+	for id, rev := range untouched {
+		assert.Equal(t, rev, f.revision(t, "itx-poll."+id), "%s is not eligible and must be untouched", id)
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	assert.Equal(t, []string{"$KV.v1-objects.itx-poll.v-ok"}, seen)
+}
+
+// Vote replay must accept only records the live PollDBRaw decoder can process.
+func TestReindex_VotesValidatesRecordsBeforeReplay(t *testing.T) {
+	for encoding, marshal := range map[string]func(any) ([]byte, error){
+		"json": json.Marshal, "msgpack": msgpack.Marshal,
+	} {
+		for _, apply := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/apply=%t", encoding, apply), func(t *testing.T) {
+				f := newFixture(t)
+				records := []map[string]any{
+					{"num_winners": "bad"},
+					{"num_response_received": "bad"},
+					{"total_voting_request_invitations": "bad"},
+					{"name": []string{"invalid"}},
+					// Optional malformed rules remain tolerated by the live handler.
+					{"num_winners": "1", "quorum_percentage": "bad", "winning_threshold_percentage": "bad"},
+				}
+				var hits []map[string]any
+				var before []jetstream.KeyValueEntry
+				for i, rec := range records {
+					id := fmt.Sprintf("v-%d", i)
+					rec["poll_id"], rec["poll_type"] = id, "majority"
+					value, err := marshal(rec)
+					require.NoError(t, err)
+					_, err = f.objectsKV.Put(context.Background(), "itx-poll."+id, value)
+					require.NoError(t, err)
+					f.mapVote(t, id, "1")
+					entry, err := f.objectsKV.Get(context.Background(), "itx-poll."+id)
+					require.NoError(t, err)
+					before = append(before, entry)
+					hits = append(hits, osVoteHit(id))
+				}
+				stub := newOpenSearchStub(t, -1, nil, hits)
+				var keys []string
+				res, err := reindex(context.Background(), f.js,
+					options{OpenSearchURL: stub.URL, Votes: true, PollType: "majority", Apply: apply, RatePerSecond: 1000, OnEligible: collect(&keys)}, slog.Default())
+				require.NoError(t, err)
+				assert.Equal(t, []string{"itx-poll.v-4"}, keys)
+				assert.Equal(t, len(records), res.Scanned)
+				assert.Equal(t, 4, res.Undecodable)
+				assert.Equal(t, 1, res.Eligible)
+				assert.Zero(t, res.Failed)
+				assert.Zero(t, res.Conflicts)
+				if apply {
+					assert.Equal(t, 1, res.Replayed)
+				} else {
+					assert.Zero(t, res.Replayed)
+				}
+				for i, entry := range before {
+					after, err := f.objectsKV.Get(context.Background(), entry.Key())
+					require.NoError(t, err)
+					assert.Equal(t, entry.Value(), after.Value(), "original bytes must be preserved")
+					if apply && i == 4 {
+						assert.Greater(t, after.Revision(), entry.Revision())
+					} else {
+						assert.Equal(t, entry.Revision(), after.Revision(), "skipped or dry-run records must be untouched")
+					}
+				}
+			})
+		}
+	}
+}
+
+// -poll-type matches the record's poll_type, which is what the handler will index.
+func TestReindex_VotesPollTypeFilter(t *testing.T) {
+	f := newFixture(t)
+	f.putPoll(t, "v-majority", map[string]any{"poll_id": "v-majority", "poll_type": "majority", "quorum_percentage": 50})
+	f.putPoll(t, "v-generic", map[string]any{"poll_id": "v-generic", "poll_type": "generic"})
+	f.putPoll(t, "v-notype", map[string]any{"poll_id": "v-notype"})
+	for _, id := range []string{"v-majority", "v-generic", "v-notype"} {
+		f.mapVote(t, id, "1")
+	}
+	stub := newOpenSearchStub(t, -1, nil, []map[string]any{osVoteHit("v-majority"), osVoteHit("v-generic"), osVoteHit("v-notype")})
+
+	var keys []string
+	res, err := reindex(context.Background(), f.js,
+		options{OpenSearchURL: stub.URL, Votes: true, PollType: "majority", OnEligible: collect(&keys)}, slog.Default())
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"itx-poll.v-majority"}, keys)
+	assert.Equal(t, 2, res.SkippedPollType)
+	assert.Equal(t, 1, res.Eligible)
+}
+
+func TestReindex_VotesVoteUIDFilter(t *testing.T) {
+	f := newFixture(t)
+	for _, id := range []string{"v-1", "v-2"} {
+		f.putPoll(t, id, map[string]any{"poll_id": id, "poll_type": "majority"})
+		f.mapVote(t, id, "1")
+	}
+	stub := newOpenSearchStub(t, -1, nil, []map[string]any{osVoteHit("v-1"), osVoteHit("v-2")})
+
+	var keys []string
+	res, err := reindex(context.Background(), f.js,
+		options{OpenSearchURL: stub.URL, Votes: true, VoteUID: "v-2", OnEligible: collect(&keys)}, slog.Default())
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"itx-poll.v-2"}, keys)
+	assert.Equal(t, 1, res.SkippedOther)
+	assert.Equal(t, 1, res.Eligible)
+}
+
+func TestReindex_ScrollsTheModeObjectType(t *testing.T) {
+	for name, tc := range map[string]struct {
+		votes bool
+		want  string
+	}{
+		"default": {want: "vote_response"},
+		"votes":   {votes: true, want: "vote"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFixture(t)
+			stub := newOpenSearchStub(t, -1, nil)
+
+			_, err := reindex(context.Background(), f.js, options{OpenSearchURL: stub.URL, Votes: tc.votes}, slog.Default())
+			require.NoError(t, err)
+
+			bodies := stub.searchBodies()
+			require.Len(t, bodies, 1)
+			var body struct {
+				Query struct {
+					Term map[string]string `json:"term"`
+				} `json:"query"`
+			}
+			require.NoError(t, json.Unmarshal([]byte(bodies[0]), &body))
+			assert.Equal(t, map[string]string{"object_type": tc.want}, body.Query.Term)
+		})
+	}
+}
+
+func TestReindex_VotesRejectsResponseOnlyFlags(t *testing.T) {
+	for name, tc := range map[string]struct {
+		opts options
+		want string
+	}{
+		"pseudo-anonymous-only":    {opts: options{Votes: true, PseudoAnonymousOnly: true}, want: "-pseudo-anonymous-only"},
+		"skip-reindexed":           {opts: options{Votes: true, SkipReindexed: true}, want: "-skip-reindexed"},
+		"poll-type without -votes": {opts: options{PollType: "majority"}, want: "-poll-type requires -votes"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stub := newOpenSearchStub(t, -1, nil)
+			tc.opts.OpenSearchURL = stub.URL
+
+			res, err := reindex(context.Background(), nil, tc.opts, slog.Default())
+			require.ErrorContains(t, err, tc.want)
+			assert.Nil(t, res)
+			assert.Empty(t, stub.searchBodies(), "an invalid combination is rejected before any search")
+		})
+	}
+}
+
+// A vote record that changes between the read and the re-put is not overwritten: the newer
+// upstream write already went through the consumer.
+func TestReindex_VotesCountsAConflict(t *testing.T) {
+	f := newFixture(t)
+	f.putPoll(t, "v-1", map[string]any{"poll_id": "v-1", "poll_type": "majority", "quorum_percentage": 50})
+	f.mapVote(t, "v-1", "1")
+	stub := newOpenSearchStub(t, -1, nil, []map[string]any{osVoteHit("v-1")})
+
+	newer := []byte(`{"poll_id":"v-1","poll_type":"majority","quorum_percentage":60}`)
+	changeUpstream := func(key string) {
+		_, err := f.objectsKV.Put(context.Background(), key, newer)
+		require.NoError(t, err)
+	}
+
+	res, err := reindex(context.Background(), f.js,
+		options{OpenSearchURL: stub.URL, Votes: true, Apply: true, RatePerSecond: 1000, OnEligible: changeUpstream}, slog.Default())
+	require.NoError(t, err)
+
+	assert.Equal(t, 1, res.Conflicts)
+	assert.Zero(t, res.Replayed)
+	assert.Zero(t, res.Failed)
+	current, err := f.objectsKV.Get(context.Background(), "itx-poll.v-1")
+	require.NoError(t, err)
+	assert.Equal(t, newer, current.Value(), "the newer upstream write must survive")
+}
+
+func TestReindex_VotesAPersistentReadErrorAbortsTheRun(t *testing.T) {
+	for name, failKey := range map[string]string{"record": "itx-poll.v-1", "mapping": "vote.v-1"} {
+		t.Run(name, func(t *testing.T) {
+			f := newFixture(t)
+			f.putPoll(t, "v-1", map[string]any{"poll_id": "v-1"})
+			f.mapVote(t, "v-1", "1")
+
+			res := &result{}
+			r := &runner{
+				objectsKV:  failingKV{KeyValue: f.objectsKV, failKey: failKey},
+				mappingsKV: failingKV{KeyValue: f.mappingsKV, failKey: failKey},
+				opts:       options{Votes: true},
+				res:        res,
+				logger:     slog.Default(),
+				seen:       map[string]bool{},
+			}
+
+			err := r.process(context.Background(), openSearchHit{Source: openSearchSource{ObjectID: "v-1"}})
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "after 4 attempts")
+			assert.Zero(t, res.NotFound)
+			assert.Zero(t, res.SkippedNoMap)
+			assert.Zero(t, res.Eligible)
 		})
 	}
 }
