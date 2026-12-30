@@ -42,3 +42,16 @@ API_SPECTRAL_FILTER_REGEX_EXCLUDE: "gen|(cmd/voting-api/kodata)/"
 FILTER_REGEX_EXCLUDE: '(templates/.*\.yml|templates/.*\.yaml|cmd/voting-api/kodata/*.yaml)'
 KUBERNETES_DIRECTORY: charts/lfx-v2-voting-service
 KUBERNETES_HELM_ARGUMENTS: charts/lfx-v2-voting-service
+# This log is public. TruffleHog's default output includes each raw secret;
+# --github-actions prints only the detector, file and line.
+REPOSITORY_TRUFFLEHOG_ARGUMENTS:
+  - --github-actions
+# betterleaks --verbose prints each matching source line, where --redact misses
+# encoded or repeated secrets. Without it the log has only a count, so the report
+# template prints the rule, file and line of each match.
+REPOSITORY_BETTERLEAKS_COMMAND_REMOVE_ARGUMENTS:
+  - --verbose
+REPOSITORY_BETTERLEAKS_ARGUMENTS:
+  - --report-format=template
+  - --report-template=.betterleaks-report.tmpl
+  - --report-path=-
