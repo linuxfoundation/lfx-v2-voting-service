@@ -60,6 +60,10 @@ func TestRequestLoggerMiddleware(t *testing.T) {
 		assert.Equal(t, "limit=5", reqEntry["query"])
 		assert.Equal(t, "test-agent", reqEntry["user_agent"])
 		assert.Equal(t, "etag-1", reqEntry["req_header_etag"])
+		for _, entry := range []map[string]any{reqEntry, respEntry} {
+			assert.Equal(t, "example.com", entry["request_host"])
+			assert.NotContains(t, entry, "host", `"host" is reserved by Datadog for the machine that emitted the line`)
+		}
 
 		assert.Equal(t, "HTTP response", respEntry["msg"])
 		assert.Equal(t, "INFO", respEntry["level"])

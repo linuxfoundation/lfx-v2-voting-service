@@ -23,7 +23,8 @@ func RequestLoggerMiddleware() func(http.Handler) http.Handler {
 			ctx = logging.AppendCtx(ctx, slog.String("method", r.Method))
 			ctx = logging.AppendCtx(ctx, slog.String("path", r.URL.Path))
 			ctx = logging.AppendCtx(ctx, slog.String("query", r.URL.RawQuery))
-			ctx = logging.AppendCtx(ctx, slog.String("host", r.Host))
+			// Not "host": Datadog reserves it for the machine that emitted the line.
+			ctx = logging.AppendCtx(ctx, slog.String("request_host", r.Host))
 			ctx = logging.AppendCtx(ctx, slog.String("user_agent", r.UserAgent()))
 			ctx = logging.AppendCtx(ctx, slog.String("remote_addr", r.RemoteAddr))
 
