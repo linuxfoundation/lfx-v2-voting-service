@@ -34,6 +34,7 @@ type VoteService struct {
 	logger           *slog.Logger
 	linkSigner       domain.VoteLinkSigner
 	selfServeBaseURL string
+	projectAccess    domain.ProjectAccessChecker
 }
 
 // VoteServiceOption configures optional VoteService behavior.

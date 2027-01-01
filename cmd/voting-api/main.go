@@ -31,6 +31,7 @@ import (
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/infrastructure/auth"
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/infrastructure/eventing"
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/infrastructure/idmapper"
+	natsinfra "github.com/linuxfoundation/lfx-v2-voting-service/internal/infrastructure/nats"
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/infrastructure/proxy"
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/infrastructure/votelink"
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/logging"
@@ -226,6 +227,19 @@ func run() int {
 	} else {
 		logger.Info("Personalized vote links are DISABLED - VOTE_LINK_SIGNING_KEYS is not set")
 	}
+
+	// Project names are returned only to callers who can read the project, checked
+	// through fga-sync. The connection retries so a late NATS does not disable it.
+	accessNatsConn, err := natsgo.Connect(cfg.NATSURL, natsgo.RetryOnFailedConnect(true), natsgo.MaxReconnects(-1))
+	if err != nil {
+		logger.Error("Failed to connect to NATS for project access checks", "error", err)
+		return 1
+	}
+	defer accessNatsConn.Close()
+	projectAccess := natsinfra.NewProjectAccessChecker(accessNatsConn)
+	voteOpts = append(voteOpts, service.WithProjectAccess(projectAccess))
+	voteResponseOpts = append(voteResponseOpts,
+		service.WithBallotProjectAccess(projectAccess, natsinfra.NewUserReader(accessNatsConn, logger)))
 
 	// Initialize service layer
 	voteService := service.NewVoteService(jwtAuth, proxyClient, idMapper, logger, voteOpts...)

@@ -5591,7 +5591,7 @@ components:
                         - majority
                 project_slug:
                     type: string
-                    description: LFX project slug. Absent when no slug is stored upstream.
+                    description: LFX project slug. Absent when no slug is stored upstream or the link holder cannot view the project.
                     example: cncf
                 project_uid:
                     type: string
@@ -6150,7 +6150,7 @@ components:
                         - majority
                 project_name:
                     type: string
-                    description: Project name
+                    description: Project slug as stored upstream. Absent when the caller cannot view the project.
                     example: Et sed error dolor unde assumenda.
                 project_uid:
                     type: string

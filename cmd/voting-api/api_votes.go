@@ -33,6 +33,7 @@ func (s *VotingAPI) CreateVote(ctx context.Context, payload *votesvc.CreateVoteP
 
 	// Convert domain response to Goa result
 	result := apiservice.ConvertPollResponseToVoteResult(pollResp)
+	s.redactProjectName(ctx, result)
 
 	logger.InfoContext(ctx, "Vote created successfully",
 		"vote_uid", result.UID,
@@ -57,6 +58,7 @@ func (s *VotingAPI) GetVote(ctx context.Context, payload *votesvc.GetVotePayload
 
 	// Convert domain response to Goa result
 	result := apiservice.ConvertPollResponseToVoteResult(pollResp)
+	s.redactProjectName(ctx, result)
 
 	logger.InfoContext(ctx, "Vote retrieved successfully", "vote_uid", result.UID)
 
@@ -84,6 +86,7 @@ func (s *VotingAPI) UpdateVote(ctx context.Context, payload *votesvc.UpdateVoteP
 
 	// Convert domain response to Goa result
 	result := apiservice.ConvertPollResponseToVoteResult(pollResp)
+	s.redactProjectName(ctx, result)
 
 	logger.InfoContext(ctx, "Vote updated successfully", "vote_uid", result.UID)
 
@@ -126,6 +129,7 @@ func (s *VotingAPI) ExtendVote(ctx context.Context, payload *votesvc.ExtendVoteP
 
 	// Convert domain response to Goa result
 	result := apiservice.ConvertPollResponseToVoteResult(pollResp)
+	s.redactProjectName(ctx, result)
 
 	logger.InfoContext(ctx, "Vote extended successfully",
 		"vote_uid", result.UID,
@@ -150,6 +154,7 @@ func (s *VotingAPI) EndVote(ctx context.Context, payload *votesvc.EndVotePayload
 
 	// Convert domain response to Goa result
 	result := apiservice.ConvertPollResponseToVoteResult(pollResp)
+	s.redactProjectName(ctx, result)
 
 	logger.InfoContext(ctx, "Vote ended successfully",
 		"vote_uid", result.UID,
@@ -221,4 +226,15 @@ func (s *VotingAPI) GetVoteResults(ctx context.Context, payload *votesvc.GetVote
 	logger.InfoContext(ctx, "Vote results retrieved successfully", "vote_uid", payload.UID)
 
 	return result, nil
+}
+
+// redactProjectName omits the project name from result when the caller cannot
+// read the project.
+func (s *VotingAPI) redactProjectName(ctx context.Context, result *votesvc.VoteResult) {
+	if result.ProjectName == nil || *result.ProjectName == "" {
+		return
+	}
+	if !s.voteService.CanViewProject(ctx, result.ProjectUID) {
+		result.ProjectName = nil
+	}
 }

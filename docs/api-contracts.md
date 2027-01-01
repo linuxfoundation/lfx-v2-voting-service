@@ -51,6 +51,17 @@ This allows the LFXv2 API to maintain a consistent UUID-based schema while trans
 
 ---
 
+## Project name visibility
+
+`project_name` on vote responses from `/votes` (create, get, update, extend, end) and `project_slug` on `/vote_links/ballot` are returned only when the caller has `viewer` on the project. Both hold the project slug. The service asks fga-sync over the `lfx.access_check.request` NATS subject; if the check fails, the field is omitted and the request still succeeds.
+
+- `/votes`: the caller is the authenticated principal.
+- `/vote_links/ballot`: the route is anonymous. A public project is named to anyone with a valid link; otherwise the ballot recipient's email is resolved to a username (`lfx.auth-service.email_to_username`) and that user is checked.
+
+The indexed `vote` document still carries `project_name` for everyone who can view the vote.
+
+---
+
 ## POST /votes (Create Vote)
 
 ### LFXv2 Proxy API
@@ -1657,7 +1668,7 @@ The ballot is identified **only** by the token. The body has no `vote_response_u
 
 - `ballot.abstained`, `ballot.poll_answers` and `ballot.comment_responses` are present only after voting, and never on pseudo-anonymous votes. If ITX omits `pseudo_anonymity` or returns `null`, the vote is treated (and reported) as pseudo-anonymous.
 - Optional vote fields (`end_time_timezone`, `early_end_time`, `num_winners`, `poll_comment_prompts`) follow the same rules as `GET /votes/{vote_uid}`.
-- `project_uid` is the v2 project UID. `project_slug` is ITX's poll `project_name`, which holds the slug, and is omitted when empty. Use the query service for other project details.
+- `project_uid` is the v2 project UID. `project_slug` is ITX's poll `project_name`, which holds the slug, and is omitted when empty or when the link's recipient cannot view the project (see [Project name visibility](#project-name-visibility)). Use the query service for other project details.
 - `allow_vote_change` (from the vote; legacy votes report `true`) and `ballot.can_change_vote` (passed through from ITX, omitted when ITX omits it) are returned on regular and pseudo-anonymous votes alike. Neither reveals ballot contents.
 - `ballot.would_end_vote` is always present and follows the same rule as `would_end_vote` on
   [GET /vote_responses/{vote_response_uid}](#get-vote_responsesvote_response_uid-get-vote-response):
