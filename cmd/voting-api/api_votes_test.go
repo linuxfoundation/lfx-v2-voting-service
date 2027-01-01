@@ -62,3 +62,47 @@ func TestGetVote_ProjectNameAccess(t *testing.T) {
 		})
 	}
 }
+
+// everyVoteClient returns the same confidential poll from each vote operation.
+type everyVoteClient struct{ onePollClient }
+
+func (c everyVoteClient) CreatePoll(ctx context.Context, _ *itx.CreatePollRequest) (*itx.PollResponse, error) {
+	return c.GetPoll(ctx, "vote-1")
+}
+
+func (c everyVoteClient) UpdatePoll(ctx context.Context, _ string, _ *itx.UpdatePollRequest) (*itx.PollResponse, error) {
+	return c.GetPoll(ctx, "vote-1")
+}
+
+func (c everyVoteClient) ExtendPoll(ctx context.Context, _ string, _ *itx.ExtendPollRequest) (*itx.PollResponse, error) {
+	return c.GetPoll(ctx, "vote-1")
+}
+
+func (c everyVoteClient) EndPoll(ctx context.Context, _ string) (*itx.PollResponse, error) {
+	return c.GetPoll(ctx, "vote-1")
+}
+
+func TestVoteWrites_OmitProjectNameWithoutAccess(t *testing.T) {
+	votes := service.NewVoteService(nil, everyVoteClient{onePollClient{projectUID: "confidential"}}, idmapper.NewNoOpMapper(),
+		slog.New(slog.NewTextHandler(io.Discard, nil)), service.WithProjectAccess(aliceOnConfidential{}))
+	api := NewVotingAPI(votes, nil)
+	ctx := context.WithValue(context.Background(), constants.PrincipalContextID, "bob")
+
+	for name, call := range map[string]func() (*votesvc.VoteResult, error){
+		"create": func() (*votesvc.VoteResult, error) { return api.CreateVote(ctx, &votesvc.CreateVotePayload{}) },
+		"update": func() (*votesvc.VoteResult, error) {
+			return api.UpdateVote(ctx, &votesvc.UpdateVotePayload{UID: "vote-1"})
+		},
+		"extend": func() (*votesvc.VoteResult, error) {
+			return api.ExtendVote(ctx, &votesvc.ExtendVotePayload{UID: "vote-1"})
+		},
+		"end": func() (*votesvc.VoteResult, error) { return api.EndVote(ctx, &votesvc.EndVotePayload{UID: "vote-1"}) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := call()
+
+			require.NoError(t, err)
+			assert.Nil(t, got.ProjectName)
+		})
+	}
+}

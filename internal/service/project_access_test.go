@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/domain"
 	"github.com/linuxfoundation/lfx-v2-voting-service/pkg/models/itx"
@@ -92,4 +93,32 @@ func TestGetBallotByLink_ProjectSlugAccess(t *testing.T) {
 			assert.Equal(t, "slug", poll.ProjectName, "the poll read from ITX must not be modified")
 		})
 	}
+}
+
+// blockingChecker never answers; it reports how often it was asked.
+type blockingChecker struct{ calls int }
+
+func (c *blockingChecker) CanViewProject(ctx context.Context, _, _ string) (bool, error) {
+	c.calls++
+	<-ctx.Done()
+	return false, ctx.Err()
+}
+
+func TestGetBallotByLink_FailedAccessCheckStopsAndOmitsSlug(t *testing.T) {
+	users := &emailUsers{byEmail: map[string]string{"alice@example.com": "alice"}}
+	checker := &blockingChecker{}
+	votes := &ballotVoteClient{ballot: &itx.VoteResponse{VoteID: "ballot-1", PollID: "vote-1", UserEmail: "alice@example.com"}}
+	poll := &itx.PollResponse{PollID: "vote-1", ProjectID: "confidential", ProjectName: "slug"}
+	svc := NewVoteResponseService(nil, votes, identityIDMapper{}, discardLogger(),
+		WithVoteLinkVerifier(fakeLinkSigner{}), WithPollReader(&ballotPollReader{poll: poll}),
+		WithBallotProjectAccess(checker, users))
+
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	got, err := svc.GetBallotByLink(ctx, "tok:vote-1:ballot-1")
+
+	require.NoError(t, err)
+	assert.Empty(t, got.Poll.ProjectName)
+	assert.Equal(t, 1, checker.calls)
+	assert.Zero(t, users.lookups)
 }

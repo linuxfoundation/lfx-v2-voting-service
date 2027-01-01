@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"time"
 
 	"github.com/linuxfoundation/lfx-v2-voting-service/internal/domain"
 	"github.com/linuxfoundation/lfx-v2-voting-service/pkg/constants"
@@ -31,19 +32,36 @@ func WithBallotProjectAccess(checker domain.ProjectAccessChecker, users domain.U
 	}
 }
 
+// ballotAccessBudget bounds every lookup that decides whether a ballot may name
+// its project, so that a slow dependency omits the slug instead of holding the
+// ballot past the server's write timeout.
+const ballotAccessBudget = 3 * time.Second
+
 // CanViewProject reports whether the request's principal can read the project.
 // It fails closed.
 func (s *VoteService) CanViewProject(ctx context.Context, projectUID string) bool {
 	principal, _ := ctx.Value(constants.PrincipalContextID).(string)
-	return canViewProject(ctx, s.projectAccess, s.logger, principal, projectUID)
+	allowed, err := canViewProject(ctx, s.projectAccess, principal, projectUID)
+	if err != nil {
+		logAccessError(ctx, s.logger, err, projectUID)
+	}
+	return allowed
 }
 
 // linkHolderCanViewProject reports whether the link holder can read the project.
 // The link routes are anonymous, so the holder is the ballot's recipient. A
 // public project needs no lookup; otherwise the recipient's email is resolved to
-// a username. It fails closed.
+// a username. It fails closed, and stops at the first failed call.
 func (s *VoteResponseService) linkHolderCanViewProject(ctx context.Context, ballot *itx.VoteResponse, projectUID string) bool {
-	if canViewProject(ctx, s.projectAccess, s.logger, "", projectUID) {
+	ctx, cancel := context.WithTimeout(ctx, ballotAccessBudget)
+	defer cancel()
+
+	public, err := canViewProject(ctx, s.projectAccess, "", projectUID)
+	if err != nil {
+		logAccessError(ctx, s.logger, err, projectUID)
+		return false
+	}
+	if public {
 		return true
 	}
 	if s.users == nil || ballot.UserEmail == "" {
@@ -56,20 +74,25 @@ func (s *VoteResponseService) linkHolderCanViewProject(ctx context.Context, ball
 		}
 		return false
 	}
-	return canViewProject(ctx, s.projectAccess, s.logger, username, projectUID)
-}
-
-func canViewProject(ctx context.Context, checker domain.ProjectAccessChecker, logger *slog.Logger, username, projectUID string) bool {
-	if checker == nil {
-		return false
-	}
-	allowed, err := checker.CanViewProject(ctx, username, projectUID)
+	allowed, err := canViewProject(ctx, s.projectAccess, username, projectUID)
 	if err != nil {
-		logger.ErrorContext(ctx, "Project access check failed, omitting project name",
-			"error", err,
-			"project_uid", projectUID,
-		)
-		return false
+		logAccessError(ctx, s.logger, err, projectUID)
 	}
 	return allowed
+}
+
+// canViewProject is false without a checker or when the check fails.
+func canViewProject(ctx context.Context, checker domain.ProjectAccessChecker, username, projectUID string) (bool, error) {
+	if checker == nil {
+		return false, nil
+	}
+	allowed, err := checker.CanViewProject(ctx, username, projectUID)
+	return allowed && err == nil, err
+}
+
+func logAccessError(ctx context.Context, logger *slog.Logger, err error, projectUID string) {
+	logger.ErrorContext(ctx, "Project access check failed, omitting project name",
+		"error", err,
+		"project_uid", projectUID,
+	)
 }
