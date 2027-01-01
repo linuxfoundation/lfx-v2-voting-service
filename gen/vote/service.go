@@ -848,7 +848,8 @@ type VoteLinkBallotResult struct {
 	VoteUID string
 	// LFX project UID the vote belongs to
 	ProjectUID string
-	// LFX project slug. Absent when no slug is stored upstream.
+	// LFX project slug. Absent when no slug is stored upstream or the link holder
+	// cannot view the project.
 	ProjectSlug *string
 	// Vote name
 	Name string
@@ -984,7 +985,8 @@ type VoteResult struct {
 	Status string
 	// Project UID
 	ProjectUID string
-	// Project name
+	// Project slug as stored upstream. Absent when the caller cannot view the
+	// project.
 	ProjectName *string
 	// Committee UID
 	CommitteeUID string

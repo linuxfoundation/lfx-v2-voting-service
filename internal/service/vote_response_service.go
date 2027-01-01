@@ -22,12 +22,14 @@ const (
 
 // VoteResponseService implements vote response business logic
 type VoteResponseService struct {
-	jwtAuth     domain.Authenticator
-	proxyClient domain.VoteResponseClient
-	idMapper    domain.IDMapper
-	logger      *slog.Logger
-	linkSigner  domain.VoteLinkSigner
-	pollReader  domain.PollClient
+	jwtAuth       domain.Authenticator
+	proxyClient   domain.VoteResponseClient
+	idMapper      domain.IDMapper
+	logger        *slog.Logger
+	linkSigner    domain.VoteLinkSigner
+	pollReader    domain.PollClient
+	projectAccess domain.ProjectAccessChecker
+	users         domain.UserReader
 }
 
 // VoteResponseServiceOption configures optional VoteResponseService behavior.
@@ -339,6 +341,12 @@ func (s *VoteResponseService) GetBallotByLink(ctx context.Context, token string)
 	if err != nil {
 		s.logger.ErrorContext(ctx, "Failed to map project SFID to UID", "error", err, "v1_sfid", poll.ProjectID)
 		return nil, err
+	}
+
+	if poll.ProjectName != "" && !s.linkHolderCanViewProject(ctx, ballot, projectUID) {
+		redacted := *poll
+		redacted.ProjectName = ""
+		poll = &redacted
 	}
 
 	return &VoteLinkBallot{

@@ -273,7 +273,7 @@ var VoteResult = Type("VoteResult", func() {
 	})
 
 	Attribute("project_uid", String, "Project UID")
-	Attribute("project_name", String, "Project name")
+	Attribute("project_name", String, "Project slug as stored upstream. Absent when the caller cannot view the project.")
 	Attribute("committee_uid", String, "Committee UID")
 	Attribute("committee_name", String, "Committee name")
 	Attribute("committee_filters", ArrayOf(String), "Committee voting status filters", func() {
@@ -541,7 +541,7 @@ var VoteLinkBallotResult = Type("VoteLinkBallotResult", func() {
 		Format(FormatUUID)
 		Example("7cad5a8d-19d0-41a4-81a6-043453daf9ee")
 	})
-	Attribute("project_slug", String, "LFX project slug. Absent when no slug is stored upstream.", func() {
+	Attribute("project_slug", String, "LFX project slug. Absent when no slug is stored upstream or the link holder cannot view the project.", func() {
 		Example("cncf")
 	})
 	Attribute("name", String, "Vote name")

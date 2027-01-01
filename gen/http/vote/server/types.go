@@ -245,7 +245,8 @@ type CreateVoteResponseBody struct {
 	Status string `form:"status" json:"status" xml:"status"`
 	// Project UID
 	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
-	// Project name
+	// Project slug as stored upstream. Absent when the caller cannot view the
+	// project.
 	ProjectName *string `form:"project_name,omitempty" json:"project_name,omitempty" xml:"project_name,omitempty"`
 	// Committee UID
 	CommitteeUID string `form:"committee_uid" json:"committee_uid" xml:"committee_uid"`
@@ -315,7 +316,8 @@ type UpdateVoteResponseBody struct {
 	Status string `form:"status" json:"status" xml:"status"`
 	// Project UID
 	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
-	// Project name
+	// Project slug as stored upstream. Absent when the caller cannot view the
+	// project.
 	ProjectName *string `form:"project_name,omitempty" json:"project_name,omitempty" xml:"project_name,omitempty"`
 	// Committee UID
 	CommitteeUID string `form:"committee_uid" json:"committee_uid" xml:"committee_uid"`
@@ -381,7 +383,8 @@ type ExtendVoteResponseBody struct {
 	Status string `form:"status" json:"status" xml:"status"`
 	// Project UID
 	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
-	// Project name
+	// Project slug as stored upstream. Absent when the caller cannot view the
+	// project.
 	ProjectName *string `form:"project_name,omitempty" json:"project_name,omitempty" xml:"project_name,omitempty"`
 	// Committee UID
 	CommitteeUID string `form:"committee_uid" json:"committee_uid" xml:"committee_uid"`
@@ -447,7 +450,8 @@ type EndVoteResponseBody struct {
 	Status string `form:"status" json:"status" xml:"status"`
 	// Project UID
 	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
-	// Project name
+	// Project slug as stored upstream. Absent when the caller cannot view the
+	// project.
 	ProjectName *string `form:"project_name,omitempty" json:"project_name,omitempty" xml:"project_name,omitempty"`
 	// Committee UID
 	CommitteeUID string `form:"committee_uid" json:"committee_uid" xml:"committee_uid"`
@@ -523,7 +527,8 @@ type GetVoteBallotByLinkResponseBody struct {
 	VoteUID string `form:"vote_uid" json:"vote_uid" xml:"vote_uid"`
 	// LFX project UID the vote belongs to
 	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
-	// LFX project slug. Absent when no slug is stored upstream.
+	// LFX project slug. Absent when no slug is stored upstream or the link holder
+	// cannot view the project.
 	ProjectSlug *string `form:"project_slug,omitempty" json:"project_slug,omitempty" xml:"project_slug,omitempty"`
 	// Vote name
 	Name string `form:"name" json:"name" xml:"name"`
@@ -1593,7 +1598,8 @@ type VoteResultResponseBody struct {
 	Status string `form:"status" json:"status" xml:"status"`
 	// Project UID
 	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
-	// Project name
+	// Project slug as stored upstream. Absent when the caller cannot view the
+	// project.
 	ProjectName *string `form:"project_name,omitempty" json:"project_name,omitempty" xml:"project_name,omitempty"`
 	// Committee UID
 	CommitteeUID string `form:"committee_uid" json:"committee_uid" xml:"committee_uid"`
