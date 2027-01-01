@@ -901,6 +901,13 @@ func (d domainStatus) StatusCode() int {
 	}
 }
 
+// publicProjectChecker treats every project as public.
+type publicProjectChecker struct{}
+
+func (publicProjectChecker) CanViewProject(context.Context, string, string) (bool, error) {
+	return true, nil
+}
+
 // TestVoteLinkBallotContract drives POST /vote_links/ballot through the generated transport,
 // service, real HMAC signer and proxy client against a fake ITX: the token's ids select the
 // ballot and the vote, the response carries only ballot fields plus the project's UID and slug,
@@ -947,7 +954,8 @@ func TestVoteLinkBallotContract(t *testing.T) {
 
 			client := NewContractTestClient(upstream.Client(), upstream.URL+"/")
 			responses := service.NewVoteResponseService(nil, client, methodContractIDMapper{}, slog.New(slog.NewTextHandler(io.Discard, nil)),
-				service.WithVoteLinkVerifier(signer), service.WithPollReader(client))
+				service.WithVoteLinkVerifier(signer), service.WithPollReader(client),
+				service.WithBallotProjectAccess(publicProjectChecker{}, nil))
 			getBallot := func(ctx context.Context, payload any) (any, error) {
 				b, err := responses.GetBallotByLink(ctx, payload.(*votesvc.GetVoteBallotByLinkPayload).VoteToken)
 				if err != nil {
